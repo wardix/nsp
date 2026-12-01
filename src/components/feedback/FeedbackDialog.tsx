@@ -15,7 +15,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { api } from '../../services/api';
 import { Button } from '@astryxdesign/core/Button';
-import { AppDialog } from '../common';
+import { AppDialog, FormField, TextareaField } from '../common';
 
 export type FeedbackType = 'bug' | 'feature' | 'general';
 
@@ -454,83 +454,37 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
               </div>
 
               {/* Title Input */}
-              <div>
-                <label
-                  htmlFor="feedback-title"
-                  style={{
-                    display: 'block',
-                    fontSize: '0.85rem',
-                    fontWeight: 600,
-                    marginBottom: '6px',
-                  }}
-                >
-                  Judul Ringkas <span style={{ color: 'var(--color-text-secondary)', fontWeight: 400 }}>(opsional)</span>
-                </label>
-                <input
-                  id="feedback-title"
-                  type="text"
-                  placeholder={
-                    type === 'bug'
-                      ? 'Contoh: Tombol simpan tidak merespons'
-                      : type === 'feature'
-                      ? 'Contoh: Tambah fitur cetak kartu anggota'
-                      : 'Contoh: Tampilan aplikasi di ponsel'
-                  }
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  style={{
-                    width: '100%',
-                    padding: '8px 12px',
-                    borderRadius: '8px',
-                    border: '1px solid var(--color-border-primary)',
-                    backgroundColor: 'var(--color-background-secondary)',
-                    color: 'var(--color-text-primary)',
-                    fontSize: '0.9rem',
-                    boxSizing: 'border-box',
-                  }}
-                />
-              </div>
+              <FormField
+                label="Judul Ringkas (opsional)"
+                placeholder={
+                  type === 'bug'
+                    ? 'Contoh: Tombol simpan tidak merespons'
+                    : type === 'feature'
+                    ? 'Contoh: Tambah fitur cetak kartu anggota'
+                    : 'Contoh: Tampilan aplikasi di ponsel'
+                }
+                value={title}
+                onChange={setTitle}
+                width="100%"
+              />
 
               {/* Description Input */}
-              <div>
-                <label
-                  htmlFor="feedback-desc"
-                  style={{
-                    display: 'block',
-                    fontSize: '0.85rem',
-                    fontWeight: 600,
-                    marginBottom: '6px',
-                  }}
-                >
-                  Deskripsi <span style={{ color: 'var(--color-critical-500)' }}>*</span>
-                </label>
-                <textarea
-                  id="feedback-desc"
-                  rows={4}
-                  required
-                  placeholder={
-                    type === 'bug'
-                      ? 'Jelaskan kendala yang dialami, urutan langkah sebelum kendala muncul, atau pesan error yang tertera...'
-                      : type === 'feature'
-                      ? 'Jelaskan ide fitur baru yang Anda butuhkan dan bagaimana fitur tersebut dapat mempermudah pekerjaan Anda...'
-                      : 'Tuliskan saran, pertanyaan, atau masukan umum Anda...'
-                  }
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  style={{
-                    width: '100%',
-                    padding: '10px 12px',
-                    borderRadius: '8px',
-                    border: '1px solid var(--color-border-primary)',
-                    backgroundColor: 'var(--color-background-secondary)',
-                    color: 'var(--color-text-primary)',
-                    fontSize: '0.9rem',
-                    fontFamily: 'inherit',
-                    resize: 'vertical',
-                    boxSizing: 'border-box',
-                  }}
-                />
-              </div>
+              <TextareaField
+                label="Deskripsi"
+                required
+                rows={4}
+                isRequired
+                placeholder={
+                  type === 'bug'
+                    ? 'Jelaskan kendala yang dialami, urutan langkah sebelum kendala muncul, atau pesan error yang tertera...'
+                    : type === 'feature'
+                    ? 'Jelaskan ide fitur baru yang Anda butuhkan dan bagaimana fitur tersebut dapat mempermudah pekerjaan Anda...'
+                    : 'Tuliskan saran, pertanyaan, atau masukan umum Anda...'
+                }
+                value={description}
+                onChange={setDescription}
+                width="100%"
+              />
 
               {/* Screenshot Section */}
               <div
@@ -855,66 +809,23 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                     paddingTop: '4px',
                   }}
                 >
-                  <div>
-                    <label
-                      htmlFor="feedback-user-name"
-                      style={{
-                        display: 'block',
-                        fontSize: '0.8rem',
-                        fontWeight: 500,
-                        marginBottom: '4px',
-                      }}
-                    >
-                      Nama Anda (opsional)
-                    </label>
-                    <input
-                      id="feedback-user-name"
-                      type="text"
-                      placeholder="Nama lengkap"
-                      value={userName}
-                      onChange={(e) => setUserName(e.target.value)}
-                      style={{
-                        width: '100%',
-                        padding: '6px 10px',
-                        borderRadius: '6px',
-                        border: '1px solid var(--color-border-primary)',
-                        backgroundColor: 'var(--color-background-secondary)',
-                        color: 'var(--color-text-primary)',
-                        fontSize: '0.85rem',
-                        boxSizing: 'border-box',
-                      }}
-                    />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="feedback-user-email"
-                      style={{
-                        display: 'block',
-                        fontSize: '0.8rem',
-                        fontWeight: 500,
-                        marginBottom: '4px',
-                      }}
-                    >
-                      Email Anda (opsional)
-                    </label>
-                    <input
-                      id="feedback-user-email"
-                      type="email"
-                      placeholder="email@contoh.com"
-                      value={userEmail}
-                      onChange={(e) => setUserEmail(e.target.value)}
-                      style={{
-                        width: '100%',
-                        padding: '6px 10px',
-                        borderRadius: '6px',
-                        border: '1px solid var(--color-border-primary)',
-                        backgroundColor: 'var(--color-background-secondary)',
-                        color: 'var(--color-text-primary)',
-                        fontSize: '0.85rem',
-                        boxSizing: 'border-box',
-                      }}
-                    />
-                  </div>
+                  <FormField
+                    label="Nama Anda (opsional)"
+                    placeholder="Nama lengkap"
+                    value={userName}
+                    onChange={setUserName}
+                    size="sm"
+                    width="100%"
+                  />
+                  <FormField
+                    label="Email Anda (opsional)"
+                    type="email"
+                    placeholder="email@contoh.com"
+                    value={userEmail}
+                    onChange={setUserEmail}
+                    size="sm"
+                    width="100%"
+                  />
                 </div>
               )}
 

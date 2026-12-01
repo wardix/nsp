@@ -15,7 +15,8 @@ import { IconButton } from '@astryxdesign/core/IconButton';
 import { Icon } from '@astryxdesign/core/Icon';
 import { Text, Heading } from '@astryxdesign/core/Text';
 import { HStack, VStack } from '@astryxdesign/core/Layout';
-import { AppDialog } from '../common';
+import { AppDialog, SelectField, TextareaField } from '../common';
+import { TextInput } from '@astryxdesign/core/TextInput';
 
 export interface FeedbackItem {
   id: string;
@@ -266,74 +267,51 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
           border: '1px solid var(--color-border-primary)',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <label style={{ fontSize: '0.8rem', fontWeight: 600 }}>Tipe:</label>
-          <select
+        <div style={{ minWidth: '165px' }}>
+          <SelectField
+            label="Filter Tipe"
+            hideLabel
+            size="sm"
             value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
-            style={{
-              padding: '6px 10px',
-              borderRadius: '6px',
-              border: '1px solid var(--color-border-primary)',
-              backgroundColor: 'var(--color-background-primary)',
-              color: 'var(--color-text-primary)',
-              fontSize: '0.85rem',
-            }}
-          >
-            <option value="all">Semua Tipe</option>
-            <option value="bug">Bug / Kendala</option>
-            <option value="feature">Usulan Fitur</option>
-            <option value="general">Masukan Umum</option>
-          </select>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <label style={{ fontSize: '0.8rem', fontWeight: 600 }}>Status:</label>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            style={{
-              padding: '6px 10px',
-              borderRadius: '6px',
-              border: '1px solid var(--color-border-primary)',
-              backgroundColor: 'var(--color-background-primary)',
-              color: 'var(--color-text-primary)',
-              fontSize: '0.85rem',
-            }}
-          >
-            <option value="all">Semua Status</option>
-            <option value="open">Baru (Open)</option>
-            <option value="in_review">Ditinjau</option>
-            <option value="resolved">Selesai</option>
-            <option value="closed">Ditutup</option>
-          </select>
-        </div>
-
-        <div style={{ flex: 1, minWidth: '180px', display: 'flex', alignItems: 'center', position: 'relative' }}>
-          <MagnifyingGlassIcon
-            style={{
-              position: 'absolute',
-              left: '10px',
-              width: '16px',
-              height: '16px',
-              color: 'var(--color-text-secondary)',
-            }}
+            onChange={setTypeFilter}
+            options={[
+              { value: 'all', label: 'Semua Tipe' },
+              { value: 'bug', label: 'Bug / Kendala' },
+              { value: 'feature', label: 'Usulan Fitur' },
+              { value: 'general', label: 'Masukan Umum' },
+            ]}
+            width="100%"
           />
-          <input
-            type="text"
+        </div>
+
+        <div style={{ minWidth: '165px' }}>
+          <SelectField
+            label="Filter Status"
+            hideLabel
+            size="sm"
+            value={statusFilter}
+            onChange={setStatusFilter}
+            options={[
+              { value: 'all', label: 'Semua Status' },
+              { value: 'open', label: 'Baru (Open)' },
+              { value: 'in_review', label: 'Ditinjau' },
+              { value: 'resolved', label: 'Selesai' },
+              { value: 'closed', label: 'Ditutup' },
+            ]}
+            width="100%"
+          />
+        </div>
+
+        <div style={{ flex: 1, minWidth: '180px' }}>
+          <TextInput
+            label="Cari Feedback"
+            isLabelHidden
+            size="sm"
+            startIcon={<MagnifyingGlassIcon style={{ width: '16px', height: '16px' }} />}
             placeholder="Cari judul, deskripsi, pelapor..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            style={{
-              width: '100%',
-              padding: '6px 10px 6px 32px',
-              borderRadius: '6px',
-              border: '1px solid var(--color-border-primary)',
-              backgroundColor: 'var(--color-background-primary)',
-              color: 'var(--color-text-primary)',
-              fontSize: '0.85rem',
-              boxSizing: 'border-box',
-            }}
+            onChange={setSearchQuery}
+            width="100%"
           />
         </div>
 
@@ -696,51 +674,27 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
                   gap: '12px',
                 }}
               >
-                <div style={{ display: 'grid', gridTemplateColumns: '140px 1fr', gap: '10px', alignItems: 'center' }}>
-                  <label style={{ fontSize: '0.85rem', fontWeight: 600 }}>Ubah Status:</label>
-                  <select
-                    value={editStatus}
-                    onChange={(e) => setEditStatus(e.target.value)}
-                    style={{
-                      padding: '8px 12px',
-                      borderRadius: '8px',
-                      border: '1px solid var(--color-border-primary)',
-                      backgroundColor: 'var(--color-background-primary)',
-                      color: 'var(--color-text-primary)',
-                      fontSize: '0.85rem',
-                      fontWeight: 500,
-                    }}
-                  >
-                    <option value="open">Baru (Open)</option>
-                    <option value="in_review">Sedang Ditinjau (In Review)</option>
-                    <option value="resolved">Selesai (Resolved)</option>
-                    <option value="closed">Ditutup (Closed)</option>
-                  </select>
-                </div>
+                <SelectField
+                  label="Ubah Status"
+                  value={editStatus}
+                  onChange={setEditStatus}
+                  options={[
+                    { value: 'open', label: 'Baru (Open)' },
+                    { value: 'in_review', label: 'Sedang Ditinjau (In Review)' },
+                    { value: 'resolved', label: 'Selesai (Resolved)' },
+                    { value: 'closed', label: 'Ditutup (Closed)' },
+                  ]}
+                  width="100%"
+                />
 
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '6px' }}>
-                    Catatan Admin / Tindak Lanjut:
-                  </label>
-                  <textarea
-                    rows={3}
-                    placeholder="Tuliskan catatan perbaikan, rilis terkait, atau verifikasi..."
-                    value={adminNotes}
-                    onChange={(e) => setAdminNotes(e.target.value)}
-                    style={{
-                      width: '100%',
-                      padding: '8px 12px',
-                      borderRadius: '8px',
-                      border: '1px solid var(--color-border-primary)',
-                      backgroundColor: 'var(--color-background-primary)',
-                      color: 'var(--color-text-primary)',
-                      fontSize: '0.85rem',
-                      fontFamily: 'inherit',
-                      resize: 'vertical',
-                      boxSizing: 'border-box',
-                    }}
-                  />
-                </div>
+                <TextareaField
+                  label="Catatan Admin / Tindak Lanjut"
+                  rows={3}
+                  placeholder="Tuliskan catatan perbaikan, rilis terkait, atau verifikasi..."
+                  value={adminNotes}
+                  onChange={setAdminNotes}
+                  width="100%"
+                />
               </div>
             </div>
 

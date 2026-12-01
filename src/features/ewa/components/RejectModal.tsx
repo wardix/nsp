@@ -7,7 +7,7 @@ import { formatRp } from '../../../utils/format';
 import { maskName } from '../../../utils/privacyMask';
 import { apiFetch } from '../../../config';
 import type { EWARequest } from '../types';
-import { AppDialog } from '../../../components/common';
+import { AppDialog, TextareaField } from '../../../components/common';
 
 interface RejectModalProps {
   isOpen: boolean;
@@ -65,25 +65,16 @@ export function RejectModal({
             <Text type="supporting">
               Karyawan: <b>{isDemoMode ? maskName(request.employeeId || request.id, request.employeeName) : request.employeeName}</b> (Nominal: {formatRp(request.disbursedAmount)})
             </Text>
-            <VStack gap={2}>
-              <Text type="supporting">Alasan Penolakan:</Text>
-              <textarea
-                rows={3}
-                required
-                value={rejectReason}
-                onChange={(e) => setRejectReason(e.target.value)}
-                placeholder="Contoh: Melebihi batas hari kerja / dalam masa pengunduran diri"
-                style={{
-                  width: '100%',
-                  padding: 10,
-                  borderRadius: 6,
-                  border: '1px solid var(--color-border-primary)',
-                  backgroundColor: 'var(--color-background-primary)',
-                  color: 'var(--color-text-primary)',
-                  boxSizing: 'border-box',
-                }}
-              />
-            </VStack>
+            <TextareaField
+              label="Alasan Penolakan"
+              required
+              isRequired
+              rows={3}
+              value={rejectReason}
+              onChange={setRejectReason}
+              placeholder="Contoh: Melebihi batas hari kerja / dalam masa pengunduran diri"
+              width="100%"
+            />
             <HStack justify="end" gap={2}>
               <Button
                 label="Batal"

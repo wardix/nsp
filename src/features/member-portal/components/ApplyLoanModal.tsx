@@ -8,6 +8,7 @@ import { formatRp } from '../../../utils/format';
 import { getAuthenticatedFileUrl } from '../../../utils/fileUrl';
 import { Grid } from './Grid';
 import type { MemberProfile } from '../types';
+import { TextareaField } from '../../../components/common';
 
 interface ApplyLoanModalProps {
   isOpen: boolean;
@@ -222,17 +223,16 @@ export const ApplyLoanModal: React.FC<ApplyLoanModalProps> = ({
           />
         </Grid>
 
-        <VStack gap={2}>
-          <Text type="supporting">Keperluan / Tujuan Pinjaman</Text>
-          <textarea
-            rows={3}
-            placeholder="Jelaskan keperluan pengajuan pinjaman (contoh: Biaya pendidikan, Renovasi rumah, Modal usaha)"
-            value={applyPurpose}
-            onChange={(e) => setApplyPurpose(e.target.value)}
-            style={inputStyle}
-            required
-          />
-        </VStack>
+        <TextareaField
+          label="Keperluan / Tujuan Pinjaman"
+          required
+          isRequired
+          rows={3}
+          placeholder="Jelaskan keperluan pengajuan pinjaman (contoh: Biaya pendidikan, Renovasi rumah, Modal usaha)"
+          value={applyPurpose}
+          onChange={setApplyPurpose}
+          width="100%"
+        />
 
         {/* Lampiran Dokumen Pendukung */}
         <VStack gap={2}>

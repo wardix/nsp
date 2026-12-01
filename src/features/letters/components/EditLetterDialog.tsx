@@ -11,7 +11,7 @@ import { XMarkIcon } from '@heroicons/react/24/outline';
 import { apiFetch } from '../../../config';
 import { formatDate } from '../../../utils/format';
 import type { OfficialLetter, LetterCategory } from '../types';
-import { AppDialog } from '../../../components/common';
+import { AppDialog, FormField, TextareaField } from '../../../components/common';
 
 interface EditLetterDialogProps {
   isOpen: boolean;
@@ -217,56 +217,44 @@ export function EditLetterDialog({
             </Card>
 
             <Grid gap={4}>
-              <VStack gap={2}>
-                <Text type="supporting">Pihak Terkait (Nama Anggota / Lembaga / Bank / Peminjam)</Text>
-                <input
-                  type="text"
-                  placeholder="Contoh: Budi Santoso / PT Modal Bersama"
-                  value={editPartyName}
-                  onChange={(e) => setEditPartyName(e.target.value)}
-                  style={inputStyle}
-                  required
-                />
-              </VStack>
+              <FormField
+                label="Pihak Terkait (Nama Anggota / Lembaga / Bank / Peminjam)"
+                required
+                placeholder="Contoh: Budi Santoso / PT Modal Bersama"
+                value={editPartyName}
+                onChange={setEditPartyName}
+                width="100%"
+              />
 
-              <VStack gap={2}>
-                <Text type="supporting">Nilai Transaksi / Pokok Pinjaman (Opsional)</Text>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  placeholder="Contoh: 10.000.000"
-                  value={editAmount}
-                  onChange={(e) => {
-                    const digits = e.target.value.replace(/\D/g, '');
-                    setEditAmount(digits ? Number(digits).toLocaleString('id-ID') : '');
-                  }}
-                  style={inputStyle}
-                />
-              </VStack>
+              <FormField
+                label="Nilai Transaksi / Pokok Pinjaman (Opsional)"
+                placeholder="Contoh: 10.000.000"
+                value={editAmount}
+                onChange={(val) => {
+                  const digits = val.replace(/\D/g, '');
+                  setEditAmount(digits ? Number(digits).toLocaleString('id-ID') : '');
+                }}
+                width="100%"
+              />
             </Grid>
 
-            <VStack gap={2}>
-              <Text type="supporting">Perihal Surat</Text>
-              <input
-                type="text"
-                placeholder="Contoh: Surat Perjanjian Pinjaman Multiguna Anggota"
-                value={editSubject}
-                onChange={(e) => setEditSubject(e.target.value)}
-                style={inputStyle}
-                required
-              />
-            </VStack>
+            <FormField
+              label="Perihal Surat"
+              required
+              placeholder="Contoh: Surat Perjanjian Pinjaman Multiguna Anggota"
+              value={editSubject}
+              onChange={setEditSubject}
+              width="100%"
+            />
 
-            <VStack gap={2}>
-              <Text type="supporting">Ringkasan / Catatan Tambahan (Keterangan)</Text>
-              <textarea
-                rows={3}
-                placeholder="Keterangan jaminan, nomor rekening pencairan, atau klausul penting..."
-                value={editDescription}
-                onChange={(e) => setEditDescription(e.target.value)}
-                style={inputStyle}
-              />
-            </VStack>
+            <TextareaField
+              label="Ringkasan / Catatan Tambahan (Keterangan)"
+              rows={3}
+              placeholder="Keterangan jaminan, nomor rekening pencairan, atau klausul penting..."
+              value={editDescription}
+              onChange={setEditDescription}
+              width="100%"
+            />
 
             {/* Unggah / Ganti Berkas Fisik */}
             <VStack gap={2}>

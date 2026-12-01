@@ -4,7 +4,7 @@ import { Heading, Text } from '@astryxdesign/core/Text';
 import { Card } from '@astryxdesign/core/Card';
 import { Button } from '@astryxdesign/core/Button';
 import { apiFetch } from '../../../config';
-import { AppDialog } from '../../../components/common';
+import { AppDialog, TextareaField } from '../../../components/common';
 
 interface ImportEmployeesModalProps {
   isOpen: boolean;
@@ -220,23 +220,15 @@ export function ImportEmployeesModal({
               <Text type="supporting" color="secondary">atau tempel isi teks CSV di bawah ini:</Text>
             </VStack>
 
-            <textarea
+            <TextareaField
+              label="Isi Teks CSV"
+              hideLabel
               rows={8}
-              required
+              isRequired
               placeholder={`Nama Lengkap Karyawan,No. KTP,Emp. ID,Email,No. HP,Bank Payroll,No. Rekening,Nama di rekening,Posisi/Jabatan,Jumlah Gaji\nBudi Santoso,1271111310970003,0202169,budi@nusa.id,6282370071235,Bank Mandiri,1060015016754,Budi Santoso,Engineer,"3,219,069"`}
               value={importCsvText}
-              onChange={(e) => setImportCsvText(e.target.value)}
-              style={{
-                width: '100%',
-                padding: 10,
-                fontFamily: 'monospace',
-                fontSize: 12,
-                borderRadius: 6,
-                border: '1px solid var(--color-border-primary)',
-                backgroundColor: 'var(--color-background-primary)',
-                color: 'var(--color-text-primary)',
-                boxSizing: 'border-box',
-              }}
+              onChange={setImportCsvText}
+              width="100%"
             />
 
             <HStack justify="end" gap={2}>

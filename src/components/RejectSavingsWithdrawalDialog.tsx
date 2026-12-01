@@ -6,6 +6,7 @@ import { formatRp } from '../utils/format';
 import type { SavingsWithdrawalRow } from '@shared/types';
 import { useDemoMode } from '../contexts/DemoModeContextDef';
 import { maskName } from '../utils/privacyMask';
+import { TextareaField } from './common';
 
 interface Props {
   withdrawal: SavingsWithdrawalRow;
@@ -68,30 +69,18 @@ export function RejectSavingsWithdrawalDialogContent({
         </VStack>
 
         <VStack gap={2}>
-          <label htmlFor="rejection-reason" style={{ fontSize: 14, fontWeight: 600 }}>
-            Alasan Penolakan <span style={{ color: 'var(--color-critical-500)' }}>*</span>
-          </label>
-          <textarea
-            id="rejection-reason"
+          <TextareaField
+            label="Alasan Penolakan"
+            required
             rows={3}
             placeholder="Contoh: Nomor rekening tujuan tidak valid / nama tidak sesuai dengan data anggota."
             value={reason}
-            onChange={(e) => {
-              setReason(e.target.value);
+            onChange={(val) => {
+              setReason(val);
               if (error) setError('');
             }}
-            style={{
-              width: '100%',
-              padding: '10px 12px',
-              borderRadius: 6,
-              border: `1px solid ${error ? 'var(--color-critical-500)' : 'var(--color-border-primary)'}`,
-              backgroundColor: 'var(--color-background-primary)',
-              color: 'var(--color-text-primary)',
-              fontSize: 14,
-              boxSizing: 'border-box',
-              resize: 'vertical',
-            }}
-            required
+            error={error || undefined}
+            width="100%"
           />
           {error && (
             <Text type="supporting" style={{ color: 'var(--color-text-critical)',  fontSize: 12  }}>

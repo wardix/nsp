@@ -11,7 +11,7 @@ import { XMarkIcon } from '@heroicons/react/24/outline';
 import { useApiQuery } from '../../../hooks/useApiQuery';
 import { apiFetch } from '../../../config';
 import type { LetterCategory } from '../types';
-import { AppDialog } from '../../../components/common';
+import { AppDialog, FormField, TextareaField } from '../../../components/common';
 
 interface CreateLetterDialogProps {
   isOpen: boolean;
@@ -222,17 +222,14 @@ export function CreateLetterDialog({
             </Card>
 
             {isManualNumber && (
-              <VStack gap={1}>
-                <Text type="supporting">Nomor Surat Kustom / Manual</Text>
-                <input
-                  type="text"
-                  placeholder="Masukkan nomor surat manual lengkap..."
-                  value={manualNumber}
-                  onChange={(e) => setManualNumber(e.target.value)}
-                  style={inputStyle}
-                  required
-                />
-              </VStack>
+              <FormField
+                label="Nomor Surat Kustom / Manual"
+                required
+                placeholder="Masukkan nomor surat manual lengkap..."
+                value={manualNumber}
+                onChange={setManualNumber}
+                width="100%"
+              />
             )}
 
             <Grid gap={4}>
@@ -257,56 +254,44 @@ export function CreateLetterDialog({
             </Grid>
 
             <Grid gap={4}>
-              <VStack gap={2}>
-                <Text type="supporting">Pihak Terkait (Nama Anggota / Lembaga / Bank / Peminjam)</Text>
-                <input
-                  type="text"
-                  placeholder="Contoh: Budi Santoso / PT Modal Bersama"
-                  value={formPartyName}
-                  onChange={(e) => setFormPartyName(e.target.value)}
-                  style={inputStyle}
-                  required
-                />
-              </VStack>
+              <FormField
+                label="Pihak Terkait (Nama Anggota / Lembaga / Bank / Peminjam)"
+                required
+                placeholder="Contoh: Budi Santoso / PT Modal Bersama"
+                value={formPartyName}
+                onChange={setFormPartyName}
+                width="100%"
+              />
 
-              <VStack gap={2}>
-                <Text type="supporting">Nilai Transaksi / Pokok Pinjaman (Opsional)</Text>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  placeholder="Contoh: 10.000.000"
-                  value={formAmount}
-                  onChange={(e) => {
-                    const digits = e.target.value.replace(/\D/g, '');
-                    setFormAmount(digits ? Number(digits).toLocaleString('id-ID') : '');
-                  }}
-                  style={inputStyle}
-                />
-              </VStack>
+              <FormField
+                label="Nilai Transaksi / Pokok Pinjaman (Opsional)"
+                placeholder="Contoh: 10.000.000"
+                value={formAmount}
+                onChange={(val) => {
+                  const digits = val.replace(/\D/g, '');
+                  setFormAmount(digits ? Number(digits).toLocaleString('id-ID') : '');
+                }}
+                width="100%"
+              />
             </Grid>
 
-            <VStack gap={2}>
-              <Text type="supporting">Perihal Surat</Text>
-              <input
-                type="text"
-                placeholder="Contoh: Surat Perjanjian Pinjaman Multiguna Anggota"
-                value={formSubject}
-                onChange={(e) => setFormSubject(e.target.value)}
-                style={inputStyle}
-                required
-              />
-            </VStack>
+            <FormField
+              label="Perihal Surat"
+              required
+              placeholder="Contoh: Surat Perjanjian Pinjaman Multiguna Anggota"
+              value={formSubject}
+              onChange={setFormSubject}
+              width="100%"
+            />
 
-            <VStack gap={2}>
-              <Text type="supporting">Ringkasan / Catatan Tambahan (Opsional)</Text>
-              <textarea
-                rows={2}
-                placeholder="Keterangan jaminan, nomor rekening pencairan, atau klausul penting..."
-                value={formDescription}
-                onChange={(e) => setFormDescription(e.target.value)}
-                style={inputStyle}
-              />
-            </VStack>
+            <TextareaField
+              label="Ringkasan / Catatan Tambahan (Opsional)"
+              rows={2}
+              placeholder="Keterangan jaminan, nomor rekening pencairan, atau klausul penting..."
+              value={formDescription}
+              onChange={setFormDescription}
+              width="100%"
+            />
 
             {/* Unggah Berkas Fisik / Scan */}
             <VStack gap={2}>

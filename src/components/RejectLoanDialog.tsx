@@ -6,6 +6,7 @@ import { formatRp } from '../utils/format';
 import type { LoanRow } from '@shared/types';
 import { useDemoMode } from '../contexts/DemoModeContextDef';
 import { maskName } from '../utils/privacyMask';
+import { TextareaField } from './common';
 
 interface Props {
   loan: LoanRow;
@@ -103,27 +104,18 @@ export function RejectLoanDialogContent({
             ))}
           </HStack>
 
-          <textarea
-            id="rejection-reason"
+          <TextareaField
+            label="Alasan Penolakan"
+            hideLabel
             rows={3}
             placeholder="Pilih opsi di atas atau ketik alasan penolakan secara spesifik..."
             value={reason}
-            onChange={(e) => {
-              setReason(e.target.value);
+            onChange={(val) => {
+              setReason(val);
               if (error) setError('');
             }}
-            style={{
-              width: '100%',
-              padding: '10px 12px',
-              borderRadius: 6,
-              border: `1px solid ${error ? 'var(--color-critical-500)' : 'var(--color-border-primary)'}`,
-              backgroundColor: 'var(--color-background-primary)',
-              color: 'var(--color-text-primary)',
-              fontSize: 14,
-              boxSizing: 'border-box',
-              resize: 'vertical',
-            }}
-            required
+            error={error || undefined}
+            width="100%"
           />
           {error && (
             <Text type="supporting" style={{ color: 'var(--color-text-critical)',  fontSize: 12  }}>

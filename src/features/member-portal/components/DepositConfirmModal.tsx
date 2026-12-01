@@ -10,6 +10,7 @@ import { maskName } from '../../../utils/privacyMask';
 import { formatRp } from '../../../utils/format';
 import { Grid } from './Grid';
 import type { MemberProfile } from '../types';
+import { FormField } from '../../../components/common';
 
 interface DepositConfirmModalProps {
   isOpen: boolean;
@@ -221,21 +222,17 @@ export const DepositConfirmModal: React.FC<DepositConfirmModalProps> = ({
             width="100%"
           />
 
-          <VStack gap={2}>
-            <Text type="supporting" weight="semibold">Nominal Setoran (Rp):</Text>
-            <input
-              type="text"
-              inputMode="numeric"
-              placeholder="Contoh: 100.000"
-              value={depositAmount}
-              onChange={(e) => {
-                const digits = e.target.value.replace(/\D/g, '');
-                setDepositAmount(digits ? Number(digits).toLocaleString('id-ID') : '');
-              }}
-              style={{ ...inputStyle, fontSize: 16, fontWeight: 600 }}
-              required
-            />
-          </VStack>
+          <FormField
+            label="Nominal Setoran (Rp)"
+            required
+            placeholder="Contoh: 100.000"
+            value={depositAmount}
+            onChange={(val) => {
+              const digits = val.replace(/\D/g, '');
+              setDepositAmount(digits ? Number(digits).toLocaleString('id-ID') : '');
+            }}
+            width="100%"
+          />
 
           <VStack gap={2}>
             <Text type="supporting" weight="semibold">Tanggal Transfer:</Text>
@@ -249,38 +246,29 @@ export const DepositConfirmModal: React.FC<DepositConfirmModalProps> = ({
             />
           </VStack>
 
-          <VStack gap={2}>
-            <Text type="supporting" weight="semibold">Bank Pengirim (Opsional):</Text>
-            <input
-              type="text"
-              placeholder="Contoh: Bank Mandiri / BCA / BRI"
-              value={depositSenderBank}
-              onChange={(e) => setDepositSenderBank(e.target.value)}
-              style={inputStyle}
-            />
-          </VStack>
+          <FormField
+            label="Bank Pengirim (Opsional)"
+            placeholder="Contoh: Bank Mandiri / BCA / BRI"
+            value={depositSenderBank}
+            onChange={setDepositSenderBank}
+            width="100%"
+          />
 
-          <VStack gap={2}>
-            <Text type="supporting" weight="semibold">Nomor Rekening Pengirim (Opsional):</Text>
-            <input
-              type="text"
-              placeholder="Contoh: 1234567890"
-              value={depositSenderAccount}
-              onChange={(e) => setDepositSenderAccount(e.target.value)}
-              style={inputStyle}
-            />
-          </VStack>
+          <FormField
+            label="Nomor Rekening Pengirim (Opsional)"
+            placeholder="Contoh: 1234567890"
+            value={depositSenderAccount}
+            onChange={setDepositSenderAccount}
+            width="100%"
+          />
 
-          <VStack gap={2}>
-            <Text type="supporting" weight="semibold">Nama Pemilik Rekening Pengirim (Opsional):</Text>
-            <input
-              type="text"
-              placeholder="Nama pengirim sesuai rekening"
-              value={depositSenderName}
-              onChange={(e) => setDepositSenderName(e.target.value)}
-              style={inputStyle}
-            />
-          </VStack>
+          <FormField
+            label="Nama Pemilik Rekening Pengirim (Opsional)"
+            placeholder="Nama pengirim sesuai rekening"
+            value={depositSenderName}
+            onChange={setDepositSenderName}
+            width="100%"
+          />
         </Grid>
 
         {/* Bukti Transfer (Opsional) */}
@@ -325,16 +313,13 @@ export const DepositConfirmModal: React.FC<DepositConfirmModalProps> = ({
           </Text>
         </VStack>
 
-        <VStack gap={2}>
-          <Text type="supporting">Catatan Tambahan (Opsional):</Text>
-          <input
-            type="text"
-            placeholder="Contoh: Setoran simpanan wajib bulan September 2026"
-            value={depositNotes}
-            onChange={(e) => setDepositNotes(e.target.value)}
-            style={inputStyle}
-          />
-        </VStack>
+        <FormField
+          label="Catatan Tambahan (Opsional)"
+          placeholder="Contoh: Setoran simpanan wajib bulan September 2026"
+          value={depositNotes}
+          onChange={setDepositNotes}
+          width="100%"
+        />
 
         <HStack justify="end" gap={2}>
           <Button

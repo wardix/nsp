@@ -26,7 +26,13 @@ export function FormField({
   return (
     <VStack gap={1}>
       <FormLabel required={required}>{label}</FormLabel>
-      <TextInput label={label} isLabelHidden {...inputProps} />
+      <TextInput
+        label={label}
+        isLabelHidden
+        isRequired={required}
+        status={error ? { type: 'error' } : inputProps.status}
+        {...inputProps}
+      />
       {description && !error && (
         <Text type="supporting" color="secondary">
           {description}
