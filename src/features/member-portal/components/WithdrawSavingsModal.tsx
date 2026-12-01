@@ -21,18 +21,6 @@ interface WithdrawSavingsModalProps {
   onSuccess: () => void;
 }
 
-const inputStyle: React.CSSProperties = {
-  padding: '8px 12px',
-  border: '1px solid var(--color-border-primary)',
-  borderRadius: 'var(--radius-md, 6px)',
-  backgroundColor: 'var(--color-background-primary)',
-  color: 'var(--color-text-primary)',
-  fontFamily: 'inherit',
-  fontSize: '14px',
-  width: '100%',
-  boxSizing: 'border-box',
-};
-
 export const WithdrawSavingsModal: React.FC<WithdrawSavingsModalProps> = ({
   isOpen,
   onClose,

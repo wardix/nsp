@@ -117,11 +117,6 @@ export function RejectLoanDialogContent({
             error={error || undefined}
             width="100%"
           />
-          {error && (
-            <Text type="supporting" style={{ color: 'var(--color-text-critical)',  fontSize: 12  }}>
-              {error}
-            </Text>
-          )}
         </VStack>
 
         <HStack justify="end" gap={2} style={{ marginTop: 8 }}>

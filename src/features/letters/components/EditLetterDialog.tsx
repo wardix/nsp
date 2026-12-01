@@ -21,17 +21,6 @@ interface EditLetterDialogProps {
   onSuccess: () => void;
 }
 
-const inputStyle: React.CSSProperties = {
-  width: '100%',
-  padding: '8px 12px',
-  borderRadius: '6px',
-  border: '1px solid var(--color-border-primary)',
-  backgroundColor: 'var(--color-background-primary)',
-  color: 'var(--color-text-primary)',
-  fontSize: '14px',
-  boxSizing: 'border-box',
-};
-
 export function EditLetterDialog({
   isOpen,
   letter,
