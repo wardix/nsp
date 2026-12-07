@@ -567,4 +567,26 @@ export interface LegalDocumentRow extends Record<string, unknown> {
   updatedAt: string;
 }
 
+export type AgreementType = 'PINJAMAN_ANGGOTA' | 'PINJAMAN_MODAL' | 'PERJANJIAN_KERJASAMA';
+export type AgreementStatus = 'Aktif' | 'Berakhir' | 'Draft';
+
+export interface AgreementRow extends Record<string, unknown> {
+  id: string;
+  agreementType: AgreementType;
+  title: string;
+  partyName: string;
+  letterId?: string | null;
+  letterNumber?: string | null;
+  startDate: string;
+  endDate?: string | null;
+  amount?: number | null;
+  status: AgreementStatus;
+  signedFileUrl?: string | null;
+  signedFileName?: string | null;
+  notes?: string | null;
+  createdBy?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 

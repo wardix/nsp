@@ -7,7 +7,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { Badge } from '@astryxdesign/core/Badge';
-import { BanknotesIcon, ClipboardDocumentCheckIcon, ChartBarIcon, SparklesIcon } from '@heroicons/react/24/outline';
+import { BanknotesIcon, ClipboardDocumentCheckIcon, ChartBarIcon, SparklesIcon, DocumentTextIcon } from '@heroicons/react/24/outline';
 import { formatRp } from '../utils/format';
 import {
   PortalLogin,
@@ -20,12 +20,13 @@ import {
   EwaTab,
   ShuTab,
   ReportsTab,
+  DocumentsTab,
   usePortalAuth,
   useMemberPortalData,
 } from '../features/member-portal';
 
 export default function MemberPortal() {
-  const [activeTab, setActiveTab] = useState<'savings' | 'loans' | 'shu' | 'reports' | 'ewa'>('savings');
+  const [activeTab, setActiveTab] = useState<'savings' | 'loans' | 'shu' | 'reports' | 'ewa' | 'documents'>('savings');
   const [showWithdrawForm, setShowWithdrawForm] = useState(false);
   const [showDepositForm, setShowDepositForm] = useState(false);
   const [showApplyForm, setShowApplyForm] = useState(false);
@@ -81,7 +82,10 @@ export default function MemberPortal() {
       ? [{ id: 'shu' as const, label: 'SHU & Proyeksi', icon: SparklesIcon }]
       : []),
     ...(data.profile?.isCoopMember !== false
-      ? [{ id: 'reports' as const, label: 'Laporan Keuangan', icon: ChartBarIcon }]
+      ? [
+          { id: 'reports' as const, label: 'Laporan Keuangan', icon: ChartBarIcon },
+          { id: 'documents' as const, label: 'AD/ART & SOP', icon: DocumentTextIcon },
+        ]
       : []),
   ];
 
@@ -177,6 +181,8 @@ export default function MemberPortal() {
                       ? 'Layanan Gaji Awal (EWA)'
                       : activeTab === 'shu'
                       ? 'Informasi SHU & Proyeksi Akhir Tahun'
+                      : activeTab === 'documents'
+                      ? 'Dokumen Tata Kelola (AD/ART & SOP)'
                       : 'Ringkasan Laporan Keuangan Koperasi'}
                   </Heading>
 
@@ -325,6 +331,10 @@ export default function MemberPortal() {
                     cashflowData={data.cashflowData}
                     reportsLoading={data.reportsLoading}
                   />
+                )}
+
+                {activeTab === 'documents' && (
+                  <DocumentsTab portalToken={auth.memberToken} />
                 )}
               </VStack>
             </Card>

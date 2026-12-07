@@ -130,6 +130,7 @@ describe("Shell Component", () => {
     renderShell();
     await waitFor(() => expect(screen.getByText("Dokumen & Legalitas")).toBeTruthy());
     expect(screen.getByText("Legalitas & Tata Kelola")).toBeTruthy();
+    expect(screen.getByText("Surat Perjanjian")).toBeTruthy();
     expect(screen.getByText("Buku Agenda Surat")).toBeTruthy();
   });
 });

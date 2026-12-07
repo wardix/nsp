@@ -22,7 +22,7 @@ export function useMemberPortalData(
   memberToken: string | null,
   clearPreviewSession: () => void,
   setMemberToken: (tok: string | null) => void,
-  setActiveTab: (tab: 'savings' | 'loans' | 'shu' | 'reports' | 'ewa') => void
+  setActiveTab: (tab: 'savings' | 'loans' | 'shu' | 'reports' | 'ewa' | 'documents') => void
 ) {
   const [profile, setProfile] = useState<MemberProfile | null>(null);
   const [transactions, setTransactions] = useState<SavingsTransaction[]>([]);

@@ -27,6 +27,7 @@ import {
   updateMemberSavingsDeposit,
   cancelMemberSavingsDeposit,
 } from '../services/savingsDepositService';
+import { listPortalLegalDocuments } from '../services/legalDocumentService';
 import {
   notifyEwaRequest,
   notifySavingsWithdrawal,
@@ -270,6 +271,13 @@ memberSelfService.post('/savings/withdraw', async (c) => {
   } catch (err: unknown) {
     return c.json({ success: false, message: getErrorMessage(err, 'Gagal mengajukan penarikan simpanan sukarela') }, 400);
   }
+});
+
+// Get member-visible governance documents (AD/ART, SOP, etc.)
+memberSelfService.get('/documents', async (c) => {
+  const category = c.req.query('category')?.trim() || undefined;
+  const docs = await listPortalLegalDocuments(db, category);
+  return c.json({ success: true, data: docs });
 });
 
 // Get savings deposit confirmations history for logged-in member

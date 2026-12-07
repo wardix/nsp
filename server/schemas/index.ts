@@ -764,3 +764,24 @@ export const legalDocumentCreateSchema = z.object({
 
 export const legalDocumentUpdateSchema = legalDocumentCreateSchema.partial();
 
+export const agreementTypeSchema = z.enum([
+  'PINJAMAN_ANGGOTA',
+  'PINJAMAN_MODAL',
+  'PERJANJIAN_KERJASAMA',
+]);
+
+export const agreementCreateSchema = z.object({
+  agreementType: agreementTypeSchema,
+  title: z.string().min(2, "Judul perjanjian minimal 2 karakter").max(300).transform(sanitize),
+  partyName: z.string().min(2, "Nama pihak terkait minimal 2 karakter").max(200).transform(sanitize),
+  startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal mulai harus YYYY-MM-DD"),
+  endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal berakhir harus YYYY-MM-DD").optional().nullable().or(z.literal("")),
+  amount: z.number().nonnegative().optional().nullable(),
+  status: z.enum(['Aktif', 'Berakhir', 'Draft']).default('Aktif'),
+  signedFileUrl: z.string().transform(sanitize).optional().nullable(),
+  signedFileName: z.string().transform(sanitize).optional().nullable(),
+  notes: z.string().max(2000).transform(sanitize).optional().nullable(),
+});
+
+export const agreementUpdateSchema = agreementCreateSchema.partial();
+

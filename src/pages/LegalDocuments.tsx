@@ -145,7 +145,9 @@ function DocumentFormDialogContent({
   const [issuedDate, setIssuedDate] = useState(editingDoc?.issuedDate ?? '');
   const [expiresAt, setExpiresAt] = useState(editingDoc?.expiresAt ?? '');
   const [status, setStatus] = useState<LegalDocumentStatus>(editingDoc?.status ?? 'Aktif');
-  const [isMemberVisible, setIsMemberVisible] = useState(Boolean(editingDoc?.isMemberVisible));
+  const [isMemberVisible, setIsMemberVisible] = useState(
+    editingDoc ? Boolean(editingDoc.isMemberVisible) : initialCategory === 'ad_art' || initialCategory === 'sop'
+  );
   const [fileUrl, setFileUrl] = useState(editingDoc?.fileUrl ?? '');
   const [fileName, setFileName] = useState(editingDoc?.fileName ?? '');
   const [notes, setNotes] = useState(editingDoc?.notes ?? '');
@@ -158,6 +160,9 @@ function DocumentFormDialogContent({
     const validSubTypes = getSubTypeOptions(typed).map((o) => o.value);
     if (!validSubTypes.includes(subType)) {
       setSubType(getDefaultSubType(typed));
+    }
+    if (!isEdit) {
+      setIsMemberVisible(typed === 'ad_art' || typed === 'sop');
     }
   };
 
@@ -329,7 +334,7 @@ function DocumentFormDialogContent({
           </div>
           <div style={{ flex: 1, minWidth: 200, paddingTop: 18 }}>
             <CheckboxInput
-              label="Siap dipublikasikan ke Portal Anggota"
+              label="Tampilkan di Portal Anggota"
               size="sm"
               value={isMemberVisible}
               onChange={(checked) => setIsMemberVisible(checked)}

@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 import { join, basename, extname } from 'node:path';
 import db from '../db';
 import { secretKey } from '../middleware';
+import { isDocumentMemberAccessible } from '../services/legalDocumentService';
 
 const protectedFiles = new Hono();
 
@@ -276,8 +277,12 @@ protectedFiles.get('/documents/:filename', async (c) => {
   }
 
   const { role } = auth.user;
-  if (role !== 'viewer' && role !== 'admin' && role !== 'superadmin') {
-    return c.json({ success: false, message: 'Akses ditolak: Dokumen khusus pengurus/admin' }, 403);
+  const isStaff = role === 'viewer' || role === 'admin' || role === 'superadmin';
+  if (!isStaff) {
+    const allowedForMember = role === 'member' && (await isDocumentMemberAccessible(db, safeName));
+    if (!allowedForMember) {
+      return c.json({ success: false, message: 'Akses ditolak: Dokumen internal pengurus' }, 403);
+    }
   }
 
   const response = serveProtectedFile(join(DOCUMENTS_DIR, safeName), safeName);

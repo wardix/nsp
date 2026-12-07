@@ -88,6 +88,52 @@ export async function listLegalDocuments(
   return rows.map(normalizeRow);
 }
 
+export async function listPortalLegalDocuments(
+  database: Db,
+  category?: string
+): Promise<LegalDocumentRow[]> {
+  const conditions: string[] = [
+    'deleted_at IS NULL',
+    "status = 'Aktif'",
+    'is_member_visible = TRUE',
+  ];
+  const args: unknown[] = [];
+
+  if (category) {
+    conditions.push('category = ?');
+    args.push(category);
+  }
+
+  const rows = await database
+    .query(
+      `SELECT ${SELECT_COLUMNS}
+       FROM legal_documents
+       WHERE ${conditions.join(' AND ')}
+       ORDER BY category ASC, issued_date DESC NULLS LAST, created_at DESC`
+    )
+    .all<LegalDocumentRow>(...args);
+
+  return rows.map(normalizeRow);
+}
+
+export async function isDocumentMemberAccessible(
+  database: Db,
+  filename: string
+): Promise<boolean> {
+  const row = await database
+    .query(
+      `SELECT id
+       FROM legal_documents
+       WHERE file_url = ?
+         AND status = 'Aktif'
+         AND is_member_visible = TRUE
+         AND deleted_at IS NULL
+       LIMIT 1`
+    )
+    .get<{ id: string }>(`/uploads/documents/${filename}`);
+  return Boolean(row?.id);
+}
+
 export async function getLegalDocumentById(
   database: Db,
   id: string

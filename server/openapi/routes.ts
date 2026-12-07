@@ -847,6 +847,21 @@ export const documentsListRoute = createRoute({
   },
 })
 
+export const portalDocumentsListRoute = createRoute({
+  method: 'get',
+  path: '/portal/documents',
+  tags: ['documents'],
+  summary: 'Mendapatkan daftar dokumen tata kelola (AD/ART & SOP) yang dipublikasikan untuk anggota',
+  request: {
+    query: z.object({
+      category: z.enum(['legalitas', 'ad_art', 'sop']).optional(),
+    }),
+  },
+  responses: {
+    200: { content: { 'application/json': { schema: schemas.ApiDataEnvelope } }, description: 'Daftar dokumen portal anggota' },
+  },
+})
+
 export const documentCreateRoute = createRoute({
   method: 'post',
   path: '/documents',
@@ -902,6 +917,52 @@ export const documentDeleteRoute = createRoute({
   },
   responses: {
     200: { content: { 'application/json': { schema: schemas.ApiMessageEnvelope } }, description: 'Dokumen legalitas dihapus' },
+  },
+})
+
+export const agreementsListRoute = createRoute({
+  method: 'get',
+  path: '/agreements',
+  tags: ['documents'],
+  summary: 'Mendapatkan daftar surat perjanjian & kontrak kerjasama',
+  responses: {
+    200: { content: { 'application/json': { schema: schemas.ApiDataEnvelope } }, description: 'Daftar surat perjanjian' },
+  },
+})
+
+export const agreementCreateRoute = createRoute({
+  method: 'post',
+  path: '/agreements',
+  tags: ['documents'],
+  summary: 'Membuat surat perjanjian baru dengan registrasi nomor otomatis ke Buku Agenda Surat',
+  responses: {
+    201: { content: { 'application/json': { schema: schemas.ApiDataEnvelope } }, description: 'Surat perjanjian dibuat' },
+  },
+})
+
+export const agreementUpdateRoute = createRoute({
+  method: 'put',
+  path: '/agreements/{id}',
+  tags: ['documents'],
+  summary: 'Memperbarui surat perjanjian',
+  request: {
+    params: z.object({ id: z.string().openapi({ param: { name: 'id', in: 'path' } }) }),
+  },
+  responses: {
+    200: { content: { 'application/json': { schema: schemas.ApiDataEnvelope } }, description: 'Surat perjanjian diperbarui' },
+  },
+})
+
+export const agreementDeleteRoute = createRoute({
+  method: 'delete',
+  path: '/agreements/{id}',
+  tags: ['documents'],
+  summary: 'Menghapus surat perjanjian (soft delete)',
+  request: {
+    params: z.object({ id: z.string().openapi({ param: { name: 'id', in: 'path' } }) }),
+  },
+  responses: {
+    200: { content: { 'application/json': { schema: schemas.ApiMessageEnvelope } }, description: 'Surat perjanjian dihapus' },
   },
 })
 

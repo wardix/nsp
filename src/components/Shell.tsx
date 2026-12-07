@@ -45,6 +45,7 @@ const Settings = React.lazy(() => import('../pages/Settings'));
 const SHU = React.lazy(() => import('../pages/SHU'));
 const Roles = React.lazy(() => import('../pages/Roles'));
 const LegalDocuments = React.lazy(() => import('../pages/LegalDocuments'));
+const Agreements = React.lazy(() => import('../pages/Agreements'));
 const Savings = React.lazy(() => import('../pages/Savings'));
 const LoansTx = React.lazy(() => import('../pages/LoansTx'));
 const Cashflow = React.lazy(() => import('../pages/Cashflow'));
@@ -263,6 +264,12 @@ export default function Shell() {
               onClick={() => navigate('/documents')}
             />
             <SideNavItem
+              label="Surat Perjanjian"
+              icon={ClipboardDocumentCheckIcon}
+              isSelected={path === '/agreements'}
+              onClick={() => navigate('/agreements')}
+            />
+            <SideNavItem
               label="Buku Agenda Surat"
               icon={DocumentTextIcon}
               isSelected={path === '/letters'}
@@ -334,6 +341,7 @@ export default function Shell() {
           <Route path="/members" element={<Members />} />
           <Route path="/loans" element={<Loans />} />
           <Route path="/documents" element={<ProtectedRoute permission="read:documents"><LegalDocuments /></ProtectedRoute>} />
+          <Route path="/agreements" element={<ProtectedRoute permission="read:documents"><Agreements /></ProtectedRoute>} />
           <Route path="/letters" element={<Letters />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/shu" element={<SHU />} />

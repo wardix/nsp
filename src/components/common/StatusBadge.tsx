@@ -4,6 +4,8 @@ export type StatusType =
   // Member status
   | 'Aktif'
   | 'Arsip'
+  | 'Berakhir'
+  | 'Draft'
   | 'Kedaluwarsa'
   | 'Segera Habis'
   | 'Pasif'
@@ -85,6 +87,7 @@ const statusConfig: Record<string, { variant: BadgeVariant; label?: string }> = 
   // Member status
   Aktif: { variant: 'success', label: 'Aktif' },
   Arsip: { variant: 'neutral', label: 'Arsip' },
+  Berakhir: { variant: 'neutral', label: 'Berakhir' },
   Kedaluwarsa: { variant: 'error', label: 'Kedaluwarsa' },
   'Segera Habis': { variant: 'warning', label: 'Segera Habis' },
   Pasif: { variant: 'neutral', label: 'Pasif' },

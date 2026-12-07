@@ -9,5 +9,6 @@ export * from './components/LoansTab';
 export * from './components/EwaTab';
 export * from './components/ShuTab';
 export * from './components/ReportsTab';
+export * from './components/DocumentsTab';
 export * from './hooks/usePortalAuth';
 export * from './hooks/useMemberPortalData';
