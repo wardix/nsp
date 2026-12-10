@@ -30,6 +30,7 @@ import agreementsRoutes from './routes/agreements'
 import protectedFilesRoutes from './routes/protectedFiles'
 import mobileRoutes from './mobile'
 import { registerLegacyAuthAliases } from './lib/authLegacy'
+import { resolveListenOptions } from './lib/listenOptions'
 
 import { HTTPException } from 'hono/http-exception'
 import { logger } from 'hono/logger'
@@ -216,18 +217,23 @@ app.route('/', docsRoutes)
 
 export type { AppContractType as AppType } from './openapi'
 
-const port = parseInt(process.env.PORT || '3000', 10)
+const { port, hostname } = resolveListenOptions({
+  PORT: process.env.PORT ?? Bun.env.PORT,
+  HOST: process.env.HOST ?? Bun.env.HOST,
+})
+const displayHost = hostname || 'localhost'
 
-console.log(`Hono server running on http://localhost:${port}`)
+console.log(`Hono server running on http://${displayHost}:${port}`)
 const isProduction = (process.env.NODE_ENV || Bun.env.NODE_ENV) === 'production'
 console.log(
   isProduction
-    ? `Started production server on port ${port}`
-    : `Started development server: http://localhost:${port}`
+    ? `Started production server on ${hostname ? `${hostname}:` : 'port '}${port}`
+    : `Started development server: http://${displayHost}:${port}`
 )
 
 export { app }
 export default {
   port,
+  ...(hostname ? { hostname } : {}),
   fetch: app.fetch,
 }
