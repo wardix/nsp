@@ -1,5 +1,5 @@
 import { expect, test, describe, beforeAll, afterAll } from "bun:test";
-import { sign } from "hono/jwt";
+import { signTestToken as sign } from "../__tests__/helpers/testAuth";
 import { existsSync, mkdirSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import server from "../index";

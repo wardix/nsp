@@ -8,6 +8,8 @@ import { NusanetSsoClient, type SsoIdentity } from "../services/nusanet-sso.js";
 import { SsoException } from "../domain/exceptions.js";
 import { formatEmployee } from "../support/resources.js";
 import { mockReviewStore } from "../services/mock-review.js";
+import { checkRateLimit, clearRateLimit } from "../../middleware/index.js";
+import { getClientIp } from "../../lib/audit.js";
 
 const authRouter = new Hono();
 const sso = new NusanetSsoClient();
@@ -187,9 +189,9 @@ const handleGoogle = async (c: Context, data: z.infer<typeof googleSchema>) => {
   const token = (data.access_token || data.token || data.id_token) as string;
   console.log(`[Mobile Auth /google] Verifying token for device: ${data.device_name || 'unknown'}...`);
   const identity = await sso.verify(token);
-  console.log(`[Mobile Auth /google] SSO Identity verified: ${identity.email} (${identity.subjectId})`);
+  console.log(`[Mobile Auth /google] SSO identity verified (subjectId: ${identity.subjectId || 'unknown'})`);
   const result = await authenticateIdentity(identity, data.device_name);
-  console.log(`[Mobile Auth /google] Returning 201 for ${result.employee?.email}, token ID: ${result.token?.split('|')[0]}`);
+  console.log(`[Mobile Auth /google] Returning 201 for employeeId: ${result.employee?.id ?? 'unknown'}, token ID: ${result.token?.split('|')[0] ?? 'unknown'}`);
   return c.json(result, 201);
 };
 
@@ -201,6 +203,22 @@ const otpRequestSchema = z.object({
 });
 
 const handleOtpRequest = async (c: Context, { email }: z.infer<typeof otpRequestSchema>) => {
+  const ip = getClientIp(c);
+  const normalizedEmail = email.toLowerCase().trim();
+
+  if (
+    !(await checkRateLimit(`mobile-otp-req:ip:${ip}`, 5, 15 * 60 * 1000)) ||
+    !(await checkRateLimit(`mobile-otp-req:email:${normalizedEmail}`, 3, 15 * 60 * 1000))
+  ) {
+    return c.json(
+      {
+        message: "Too many OTP requests. Please try again later.",
+        error_code: "rate_limit_exceeded",
+      },
+      429
+    );
+  }
+
   await sso.requestEmailOtp(email);
   return c.body(null, 204);
 };
@@ -215,7 +233,25 @@ const otpVerifySchema = z.object({
 });
 
 const handleOtpVerify = async (c: Context, { email, otp, device_name }: z.infer<typeof otpVerifySchema>) => {
+  const ip = getClientIp(c);
+  const normalizedEmail = email.toLowerCase().trim();
+  const emailVerifyKey = `mobile-otp-verify:email:${normalizedEmail}`;
+
+  if (
+    !(await checkRateLimit(`mobile-otp-verify:ip:${ip}`, 10, 15 * 60 * 1000)) ||
+    !(await checkRateLimit(emailVerifyKey, 5, 15 * 60 * 1000))
+  ) {
+    return c.json(
+      {
+        message: "Too many OTP verification attempts. Please try again later.",
+        error_code: "rate_limit_exceeded",
+      },
+      429
+    );
+  }
+
   const identity = await sso.verifyEmailOtp(email, otp);
+  await clearRateLimit(emailVerifyKey);
   const result = await authenticateIdentity(identity, device_name);
   return c.json(result, 201);
 };

@@ -64,10 +64,10 @@ app.get('/health', async (c) => {
       timestamp: new Date().toISOString()
     });
   } catch (error) {
+    console.error('[Health] Database check failed:', error);
     return c.json({
       status: 'unhealthy',
       database: 'error',
-      message: error instanceof Error ? error.message : String(error),
       uptime: process.uptime(),
       timestamp: new Date().toISOString()
     }, 500);

@@ -7,10 +7,20 @@ import type { AppVariables, JwtPayload } from '../types/auth'
 import { isPublicAuthPath } from '../lib/authPaths'
 import { getClientIp } from '../lib/audit'
 
-export const secretKey: string = process.env.JWT_SECRET || Bun.env.JWT_SECRET || '';
-if (!secretKey) {
-  throw new Error('JWT_SECRET environment variable is required');
+export const MIN_JWT_SECRET_LENGTH = 32;
+
+export function validateJwtSecret(secret: string): string {
+  const trimmed = secret.trim();
+  if (!trimmed) {
+    throw new Error('JWT_SECRET environment variable is required');
+  }
+  if (trimmed.length < MIN_JWT_SECRET_LENGTH) {
+    throw new Error(`JWT_SECRET must be at least ${MIN_JWT_SECRET_LENGTH} characters long`);
+  }
+  return secret;
 }
+
+export const secretKey: string = validateJwtSecret(process.env.JWT_SECRET || Bun.env.JWT_SECRET || '');
 
 export const refreshSecretKey: string =
   process.env.JWT_REFRESH_SECRET ||
@@ -59,27 +69,38 @@ export const authMiddleware = async (c: Context, next: Next) => {
       authError = { status: 401, message: 'Refresh token cannot be used as access token' };
       return;
     }
+    if (payload?.typ !== 'access') {
+      authError = { status: 401, message: 'Invalid token type: access token required' };
+      return;
+    }
 
-    // For admin tokens, ensure the admin still exists, role matches, and token_version has not been bumped
-    if (payload && payload.role !== 'member' && payload.sub) {
+    // For admin tokens, require token version claim (ver), ensure admin still exists,
+    // role matches, and token_version has not been bumped
+    if (payload.role !== 'member') {
+      if (!payload.sub) {
+        authError = { status: 401, message: 'Invalid token: missing subject' };
+        return;
+      }
+      if (typeof payload.ver !== 'number' || !Number.isFinite(payload.ver)) {
+        authError = { status: 401, message: 'Invalid token: missing token version' };
+        return;
+      }
+
       const admin = await db
         .query('SELECT id, role, token_version FROM admins WHERE id = ?')
         .get<{ id: string; role: string; token_version?: number | null }>(payload.sub);
 
       if (!admin) {
-        if (payload.ver !== undefined) {
-          authError = { status: 401, message: 'User no longer exists or session revoked' };
-          return;
-        }
-      } else {
-        if (admin.role !== payload.role) {
-          authError = { status: 401, message: 'Session revoked due to role change' };
-          return;
-        }
-        if (payload.ver !== undefined && Number(payload.ver) !== Number(admin.token_version ?? 0)) {
-          authError = { status: 401, message: 'Session has been revoked' };
-          return;
-        }
+        authError = { status: 401, message: 'User no longer exists or session revoked' };
+        return;
+      }
+      if (admin.role !== payload.role) {
+        authError = { status: 401, message: 'Session revoked due to role change' };
+        return;
+      }
+      if (Number(payload.ver) !== Number(admin.token_version ?? 0)) {
+        authError = { status: 401, message: 'Session has been revoked' };
+        return;
       }
     }
 

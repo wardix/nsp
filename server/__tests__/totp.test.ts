@@ -1,10 +1,10 @@
 import { expect, test, describe, beforeAll, afterAll, beforeEach } from "bun:test";
 import server from "../index";
 import db from "../db";
-import { sign } from "hono/jwt";
+import { signTestToken as sign } from "./helpers/testAuth";
 import { generateValidToken } from "../lib/totp";
 
-const secretKey = process.env.JWT_SECRET || Bun.env.JWT_SECRET || "test-secret-key-123";
+const secretKey = process.env.JWT_SECRET || Bun.env.JWT_SECRET || "test-secret-key-12345678901234567890";
 
 describe("TOTP 2FA Feature", () => {
   let adminToken: string;

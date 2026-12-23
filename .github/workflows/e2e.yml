@@ -34,7 +34,7 @@ jobs:
         run: bun run test:e2e
         env:
           DATABASE_URL: postgres://koperasi:koperasi_pass@localhost:5432/koperasi_e2e_test
-          JWT_SECRET: ci-test-secret
+          JWT_SECRET: ci-test-secret-key-1234567890123456
           BYPASS_RATE_LIMIT: true
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}

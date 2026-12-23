@@ -1,5 +1,5 @@
 import { expect, test, describe, beforeAll, afterAll } from "bun:test";
-import { sign } from "hono/jwt";
+import { signTestToken as sign } from "./helpers/testAuth";
 import { mkdirSync, writeFileSync, unlinkSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import server from "../index";
@@ -405,23 +405,33 @@ describe("Security Hardening (Issue #303)", () => {
   // ---------------------------------------------------------------------------
   describe("Cron Secret Timing Comparison", () => {
     test("verifies valid CRON_SECRET and rejects invalid without leaking timing", async () => {
-      const invalidRes = await server.fetch(
-        new Request("http://localhost/api/v1/cron/due-dates", {
-          method: "POST",
-          headers: { Authorization: "Bearer wrong-secret" },
-        })
-      );
-      expect(invalidRes.status).toBe(401);
+      const prevCronSecret = process.env.CRON_SECRET;
+      process.env.CRON_SECRET = "test-cron-secret-value-for-303";
+      try {
+        const invalidRes = await server.fetch(
+          new Request("http://localhost/api/v1/cron/due-dates", {
+            method: "POST",
+            headers: { Authorization: "Bearer wrong-secret" },
+          })
+        );
+        expect(invalidRes.status).toBe(401);
 
-      const validRes = await server.fetch(
-        new Request("http://localhost/api/v1/cron/due-dates", {
-          method: "POST",
-          headers: { Authorization: `Bearer ${process.env.CRON_SECRET || Bun.env.CRON_SECRET || "default-cron-secret"}` },
-        })
-      );
-      expect(validRes.status).toBe(200);
-      const json = await validRes.json();
-      expect(json.success).toBe(true);
+        const validRes = await server.fetch(
+          new Request("http://localhost/api/v1/cron/due-dates", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${process.env.CRON_SECRET}` },
+          })
+        );
+        expect(validRes.status).toBe(200);
+        const json = await validRes.json();
+        expect(json.success).toBe(true);
+      } finally {
+        if (prevCronSecret === undefined) {
+          delete process.env.CRON_SECRET;
+        } else {
+          process.env.CRON_SECRET = prevCronSecret;
+        }
+      }
     });
   });
 });

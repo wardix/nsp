@@ -86,7 +86,7 @@ export async function sendWaNotification(
 
     const isTestRunner =
       process.env.NODE_ENV === 'test' ||
-      process.env.JWT_SECRET === 'test-secret-key-123' ||
+      process.env.JWT_SECRET?.startsWith('test-secret-key-') ||
       process.argv.includes('test') ||
       process.argv.some((a) => a.endsWith('test.ts') || a.endsWith('spec.ts'));
 
@@ -155,7 +155,7 @@ export async function sendWaTestMessage(options?: {
 
     const isTestRunner =
       process.env.NODE_ENV === 'test' ||
-      process.env.JWT_SECRET === 'test-secret-key-123' ||
+      process.env.JWT_SECRET?.startsWith('test-secret-key-') ||
       process.argv.includes('test') ||
       process.argv.some((a) => a.endsWith('test.ts') || a.endsWith('spec.ts'));
 

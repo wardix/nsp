@@ -1,5 +1,5 @@
 import { expect, test, describe, beforeAll, afterAll } from "bun:test";
-import { sign } from "hono/jwt";
+import { signTestToken as sign } from "../__tests__/helpers/testAuth";
 import server from "../index";
 import { secretKey } from "../middleware";
 import db from "../db";
@@ -20,6 +20,12 @@ describe("EWA Disbursed Date Range Filter API (#323)", () => {
   let reqNextDayEarly: number | string;
 
   beforeAll(async () => {
+    // Insert test admin
+    await db.run(
+      `INSERT INTO admins (id, email, password, role, name) VALUES (?, ?, 'secret', 'admin', ?)`,
+      [adminId, `adm_date_${testSuffix}@example.com`, adminName]
+    );
+
     adminToken = await sign(
       {
         sub: adminId,
@@ -29,12 +35,6 @@ describe("EWA Disbursed Date Range Filter API (#323)", () => {
         exp: Math.floor(Date.now() / 1000) + 3600,
       },
       secretKey
-    );
-
-    // Insert test admin
-    await db.run(
-      `INSERT INTO admins (id, email, password, role, name) VALUES (?, ?, 'secret', 'admin', ?)`,
-      [adminId, `adm_date_${testSuffix}@example.com`, adminName]
     );
 
     // Insert test employee

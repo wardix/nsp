@@ -1,5 +1,5 @@
 import { expect, test, describe, beforeAll, afterAll } from "bun:test";
-import { sign } from "hono/jwt";
+import { signTestToken as sign } from "./helpers/testAuth";
 import { generateSync } from "otplib";
 import server from "../index";
 import db from "../db";

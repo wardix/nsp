@@ -25,13 +25,25 @@ export class NotificationService {
     return !!log;
   }
 
+  private static maskEmail(email: string): string {
+    const trimmed = email.trim();
+    const atIndex = trimmed.indexOf('@');
+    if (atIndex <= 1) return '***';
+    return `${trimmed[0]}***${trimmed.slice(atIndex)}`;
+  }
+
+  private static maskPhone(phone: string): string {
+    const digits = phone.trim();
+    if (digits.length <= 4) return '****';
+    return `****${digits.slice(-4)}`;
+  }
+
   /**
    * Mocks sending an email notification.
    */
   static async sendEmail(to: string, subject: string, body: string): Promise<boolean> {
     // Mock provider: In a real app, this would use nodemailer, SendGrid, Resend, etc.
-    console.log(`[EMAIL SENT] To: ${to} | Subject: ${subject}`);
-    console.log(`[EMAIL BODY]\n${body}\n`);
+    console.log(`[EMAIL SENT] To: ${this.maskEmail(to)} | Subject: ${subject} | BodyLength: ${body.length}`);
     return true; // Assume success for MVP
   }
 
@@ -40,7 +52,7 @@ export class NotificationService {
    */
   static async sendWhatsApp(phone: string, text: string): Promise<boolean> {
     // Mock provider: Twilio, WATI, Qiscus, etc.
-    console.log(`[WHATSAPP SENT] To: ${phone} | Text: ${text}`);
+    console.log(`[WHATSAPP SENT] To: ${this.maskPhone(phone)} | Length: ${text.length}`);
     return true;
   }
 

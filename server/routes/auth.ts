@@ -230,8 +230,18 @@ auth.post('/google', async (c) => {
 
     // Enforce 2FA if enabled for this admin (prevent Google SSO from bypassing TOTP)
     if (admin.two_factor_enabled) {
+      const normalizedSsoEmail = (admin.email || googleUser.email).toLowerCase().trim();
+      const ssoTotpKey = `admin-sso-totp:failed:email:${normalizedSsoEmail}`;
+      if (await isKeyRateLimited(ssoTotpKey, 5)) {
+        return c.json({
+          success: false,
+          message: 'Too many failed two-factor authentication attempts. Please try again later.'
+        }, 429);
+      }
+
       const totpToken = typeof body.token === 'string' ? body.token.trim() : '';
-      if (!totpToken) {
+      const recoveryCode = typeof body.recoveryCode === 'string' ? body.recoveryCode.trim() : '';
+      if (!totpToken && !recoveryCode) {
         return c.json({
           success: true,
           requiresTotp: true,
@@ -239,14 +249,26 @@ auth.post('/google', async (c) => {
         }, 200);
       }
 
-      if (!admin.totp_secret) {
+      let twoFactorValid = false;
+      if (totpToken && admin.totp_secret) {
+        twoFactorValid = verifyToken(admin.totp_secret, totpToken);
+      }
+
+      if (!twoFactorValid && (recoveryCode || totpToken)) {
+        const candidate = recoveryCode || totpToken;
+        const consumed = consumeRecoveryCode(admin.recovery_codes, candidate);
+        if (consumed.valid) {
+          twoFactorValid = true;
+          await updateRecoveryCodes(db, admin.id, consumed.remainingCodes);
+        }
+      }
+
+      if (!twoFactorValid) {
+        await checkRateLimit(ssoTotpKey, 5, 15 * 60 * 1000);
         return c.json({ success: false, message: 'Invalid two-factor authentication code' }, 401);
       }
 
-      const valid = verifyToken(admin.totp_secret, totpToken);
-      if (!valid) {
-        return c.json({ success: false, message: 'Invalid two-factor authentication code' }, 401);
-      }
+      await clearRateLimit(ssoTotpKey);
     }
 
     if (!admin.google_id) {

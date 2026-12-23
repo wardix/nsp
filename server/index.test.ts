@@ -5,7 +5,7 @@ import db from "./db";
 import { refreshSecretKey } from './middleware';
 const secretKey = process.env.JWT_SECRET as string;
 
-import { sign } from "hono/jwt";
+import { signTestToken as sign } from "./__tests__/helpers/testAuth";
 
 describe("API Endpoints", () => {
   let token = "";
@@ -1104,7 +1104,6 @@ describe("API Endpoints", () => {
 
   test("DELETE /api/v1/loans/:id deletes loan or blocks based on permission", async () => {
     const { secretKey } = require("./middleware");
-    const { sign } = require("hono/jwt");
     const viewerToken = await sign({ email: "viewer@example.com", role: "viewer", exp: Math.floor(Date.now() / 1000) + 60 * 60 }, secretKey);
 
     // Dynamically create a member to avoid dependency on seed data

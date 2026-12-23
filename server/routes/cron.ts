@@ -5,18 +5,15 @@ import { processDueDatesJob } from '../services/cronService';
 
 const cronRoutes = new Hono();
 
-// A simple authentication middleware for cron endpoints
+// Authentication middleware for cron endpoints (CRON_SECRET is required in all environments)
 cronRoutes.use('/*', async (c, next) => {
   const authHeader = c.req.header('Authorization');
-  let cronSecret = process.env.CRON_SECRET || Bun.env.CRON_SECRET;
-  
+  const cronSecret = (process.env.CRON_SECRET || Bun.env.CRON_SECRET || '').trim();
+
   if (!cronSecret) {
-    if (process.env.NODE_ENV === 'production') {
-      return c.json({ success: false, message: 'Cron secret is not configured' }, 500);
-    }
-    cronSecret = 'default-cron-secret';
+    return c.json({ success: false, message: 'Cron secret is not configured' }, 500);
   }
-  
+
   if (!authHeader) {
     return c.json({ success: false, message: 'Unauthorized cron access' }, 401);
   }

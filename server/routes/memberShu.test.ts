@@ -1,5 +1,5 @@
 import { expect, test, describe, beforeAll, afterAll } from "bun:test";
-import { sign } from "hono/jwt";
+import { signTestToken as sign } from "../__tests__/helpers/testAuth";
 import { app } from "../index";
 import db from "../db";
 import { secretKey } from "../middleware";

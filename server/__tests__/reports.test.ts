@@ -1,7 +1,7 @@
 import { expect, test, describe, beforeAll } from "bun:test";
 import server from "../index";
 import { secretKey } from "../middleware";
-import { sign } from "hono/jwt";
+import { signTestToken as sign } from "./helpers/testAuth";
 
 describe("Reports API", () => {
   let token: string;

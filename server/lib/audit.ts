@@ -75,7 +75,7 @@ export interface AuditRecord {
 }
 
 /** Known sensitive field names to redact from audit snapshots. */
-const SENSITIVE_KEYS = ['password', 'newPassword', 'currentPassword', 'secret'];
+const SENSITIVE_KEYS = ['password', 'newpassword', 'currentpassword', 'secret'];
 
 function sanitize(obj: Record<string, unknown> | undefined): Record<string, unknown> | undefined {
   if (!obj) return obj;

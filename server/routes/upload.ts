@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
 import { existsSync, mkdirSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { validateFileBufferWithExtension } from '../lib/fileValidation';
@@ -23,6 +24,17 @@ if (!existsSync(DOCUMENTS_DIR)) {
 
 const ALLOWED_EXTENSIONS = new Set(['.pdf', '.png', '.jpg', '.jpeg', '.webp', '.heic']);
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
+const MAX_UPLOAD_BODY_SIZE = MAX_FILE_SIZE + 256 * 1024; // 10 MB + multipart boundary overhead
+
+// Reject oversized upload payloads before parseBody() reads them into memory
+upload.use(
+  '/*',
+  bodyLimit({
+    maxSize: MAX_UPLOAD_BODY_SIZE,
+    onError: (c) =>
+      c.json({ success: false, message: 'Ukuran file maksimal adalah 10 MB' }, 413),
+  })
+);
 
 upload.post('/loan-attachment', async (c) => {
   try {
