@@ -87,6 +87,7 @@ describe("Loans Payroll Deductions API Endpoint", () => {
     beforeAll(async () => {
       const db = (await import("../db")).default;
       // Cleanup previous test leftovers
+      await db.run("DELETE FROM payroll_settlements WHERE settlement_type = 'loan_installment' AND period_month = ?", [testPeriod]);
       await db.run("DELETE FROM journal_lines WHERE journal_entry_id IN (SELECT id FROM journal_entries WHERE reference_id = ?)", [testPeriod]);
       await db.run("DELETE FROM journal_entries WHERE reference_id = ?", [testPeriod]);
       await db.run("DELETE FROM loan_payments WHERE loanId IN (?, ?)", [testLoanId1, testLoanId2]);
@@ -253,6 +254,10 @@ describe("Loans Payroll Deductions API Endpoint", () => {
     async function cleanupPartialFixtures() {
       const db = (await import("../db")).default;
       await db.run(
+        "DELETE FROM payroll_settlements WHERE settlement_type = 'loan_installment' AND period_month = ?",
+        [partialPeriod]
+      );
+      await db.run(
         "DELETE FROM journal_lines WHERE journal_entry_id IN (SELECT id FROM journal_entries WHERE reference_id = ?)",
         [partialPeriod]
       );
@@ -334,6 +339,85 @@ describe("Loans Payroll Deductions API Endpoint", () => {
         expect(creditTotal).toBe(979999);
       } finally {
         await cleanupPartialFixtures();
+      }
+    });
+  });
+
+  describe("POST /api/v1/loans/payroll/settle concurrency guard (Issue #416)", () => {
+    const concurrentPeriod = "2039-10";
+    const concurrentMemberId = "member-payroll-concurrent-test";
+    const concurrentLoanId = "loan-payroll-concurrent-1";
+
+    async function cleanupConcurrentFixtures() {
+      const db = (await import("../db")).default;
+      await db.run(
+        "DELETE FROM payroll_settlements WHERE settlement_type = 'loan_installment' AND period_month = ?",
+        [concurrentPeriod]
+      );
+      await db.run(
+        "DELETE FROM journal_lines WHERE journal_entry_id IN (SELECT id FROM journal_entries WHERE reference_id = ?)",
+        [concurrentPeriod]
+      );
+      await db.run("DELETE FROM journal_entries WHERE reference_id = ?", [concurrentPeriod]);
+      await db.run("DELETE FROM loan_payments WHERE loanId = ?", [concurrentLoanId]);
+      await db.run("DELETE FROM loan_schedules WHERE loanId = ?", [concurrentLoanId]);
+      await db.run("DELETE FROM loans WHERE id = ?", [concurrentLoanId]);
+      await db.run("DELETE FROM members WHERE id = ?", [concurrentMemberId]);
+    }
+
+    beforeAll(async () => {
+      const db = (await import("../db")).default;
+      await cleanupConcurrentFixtures();
+
+      await db.run(
+        `INSERT INTO members (id, name, status, role, nik, joindate) VALUES (?, ?, 'Aktif', 'Anggota', '3201019999990003', '2039-01-01')`,
+        [concurrentMemberId, "Andi Concurrent Payroll"]
+      );
+      await db.run(
+        `INSERT INTO loans (id, memberId, name, amount, tenor, purpose, status, createdAt)
+         VALUES (?, ?, ?, 2000000, 4, 'Pinjaman Concurrent', 'Disetujui', '2039-01-01')`,
+        [concurrentLoanId, concurrentMemberId, "Andi Concurrent Payroll"]
+      );
+      await db.run(
+        `INSERT INTO loan_schedules (id, loanId, installmentNo, dueDate, principalAmount, interestAmount, paidAmount, status)
+         VALUES (?, ?, 1, '2039-10-25', 500000, 20000, 0, 'Pending')`,
+        ["sch-payroll-concurrent-1", concurrentLoanId]
+      );
+    });
+
+    test("prevents duplicate loan settlement under concurrent requests", async () => {
+      try {
+        const makeReq = () =>
+          server.fetch(
+            new Request("http://localhost:3000/api/v1/loans/payroll/settle", {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${adminToken}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                periodMonth: concurrentPeriod,
+                transactionDate: "2039-10-31",
+              }),
+            })
+          );
+
+        const [resA, resB] = await Promise.all([makeReq(), makeReq()]);
+        const statuses = [resA.status, resB.status].sort((a, b) => a - b);
+        expect(statuses).toEqual([200, 400]);
+
+        const db = (await import("../db")).default;
+        const payments = await db
+          .query("SELECT id FROM loan_payments WHERE loanId = ?")
+          .all<{ id: string }>(concurrentLoanId);
+        expect(payments.length).toBe(1);
+
+        const journals = await db
+          .query("SELECT id FROM journal_entries WHERE reference_type = 'loan_payroll_settlement' AND reference_id = ?")
+          .all<{ id: string }>(concurrentPeriod);
+        expect(journals.length).toBe(1);
+      } finally {
+        await cleanupConcurrentFixtures();
       }
     });
   });

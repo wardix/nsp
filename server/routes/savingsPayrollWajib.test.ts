@@ -23,9 +23,10 @@ describe("Savings Payroll Mandatory (Simpanan Wajib) API Endpoints (Issue #316)"
     );
 
     // Bersihkan sisa data test terdahulu jika ada
-    await db.run("DELETE FROM transactions WHERE memberId IN (?, ?)", [memberId1, memberId2]);
-    await db.run("DELETE FROM journal_lines WHERE journal_entry_id IN (SELECT id FROM journal_entries WHERE reference_id = ?)", [testPeriod]);
-    await db.run("DELETE FROM journal_entries WHERE reference_id = ?", [testPeriod]);
+    await db.run("DELETE FROM payroll_settlements WHERE settlement_type = 'savings_wajib' AND period_month IN (?, '2027-06', '2027-08')", [testPeriod]);
+    await db.run("DELETE FROM transactions WHERE memberId IN (?, ?) OR payroll_period IN (?, '2027-06', '2027-08')", [memberId1, memberId2, testPeriod]);
+    await db.run("DELETE FROM journal_lines WHERE journal_entry_id IN (SELECT id FROM journal_entries WHERE reference_id IN (?, '2027-06', '2027-08'))", [testPeriod]);
+    await db.run("DELETE FROM journal_entries WHERE reference_id IN (?, '2027-06', '2027-08')", [testPeriod]);
     await db.run("DELETE FROM members WHERE id IN (?, ?)", [memberId1, memberId2]);
 
     // Seed 2 anggota aktif pengujian
@@ -42,9 +43,10 @@ describe("Savings Payroll Mandatory (Simpanan Wajib) API Endpoints (Issue #316)"
   });
 
   afterAll(async () => {
-    await db.run("DELETE FROM transactions WHERE memberId IN (?, ?)", [memberId1, memberId2]);
-    await db.run("DELETE FROM journal_lines WHERE journal_entry_id IN (SELECT id FROM journal_entries WHERE reference_id = ?)", [testPeriod]);
-    await db.run("DELETE FROM journal_entries WHERE reference_id = ?", [testPeriod]);
+    await db.run("DELETE FROM payroll_settlements WHERE settlement_type = 'savings_wajib' AND period_month IN (?, '2027-06', '2027-08')", [testPeriod]);
+    await db.run("DELETE FROM transactions WHERE memberId IN (?, ?) OR payroll_period IN (?, '2027-06', '2027-08')", [memberId1, memberId2, testPeriod]);
+    await db.run("DELETE FROM journal_lines WHERE journal_entry_id IN (SELECT id FROM journal_entries WHERE reference_id IN (?, '2027-06', '2027-08'))", [testPeriod]);
+    await db.run("DELETE FROM journal_entries WHERE reference_id IN (?, '2027-06', '2027-08')", [testPeriod]);
     await db.run("DELETE FROM members WHERE id IN (?, ?)", [memberId1, memberId2]);
   });
 
@@ -188,5 +190,110 @@ describe("Savings Payroll Mandatory (Simpanan Wajib) API Endpoints (Issue #316)"
     expect(body.data.pendingCount).toBe(0);
     expect(body.data.pendingMembers).toEqual([]);
     expect(body.data.settledAt).toBeDefined();
+  });
+
+  test("POST /api/v1/savings/payroll/settle-wajib prevents double credit when transactionDate falls in next month (Issue #416)", async () => {
+    const crossPeriod = "2027-06";
+    const crossDate = "2027-07-02";
+
+    const beforeM1 = await db.query("SELECT simpananWajib, totalSavings FROM members WHERE id = ?").get<{ simpananWajib: number; totalSavings: number }>(memberId1);
+    const startWajib = Number(beforeM1?.simpananWajib || 0);
+
+    // 1. Settlement pertama dengan transactionDate di bulan berikutnya (2027-07-02 untuk periode 2027-06)
+    const firstRes = await server.fetch(
+      new Request("http://localhost:3000/api/v1/savings/payroll/settle-wajib", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${adminToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          periodMonth: crossPeriod,
+          transactionDate: crossDate,
+          amountPerMember: 50000,
+        }),
+      })
+    );
+    expect(firstRes.status).toBe(200);
+
+    // 2. Settlement kedua untuk periode yang sama harus ditolak (400)
+    const secondRes = await server.fetch(
+      new Request("http://localhost:3000/api/v1/savings/payroll/settle-wajib", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${adminToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          periodMonth: crossPeriod,
+          transactionDate: crossDate,
+          amountPerMember: 50000,
+        }),
+      })
+    );
+    expect(secondRes.status).toBe(400);
+
+    // 3. Saldo hanya bertambah satu kali (Rp 50.000) dan transaksi tercatat dengan payroll_period = 2027-06
+    const afterM1 = await db.query("SELECT simpananWajib FROM members WHERE id = ?").get<{ simpananWajib: number }>(memberId1);
+    expect(Number(afterM1?.simpananWajib || 0)).toBe(startWajib + 50000);
+
+    const txRows = await db
+      .query("SELECT * FROM transactions WHERE memberId = ? AND type = 'setor_wajib' AND payroll_period = ?")
+      .all<{ id: string }>(memberId1, crossPeriod);
+    expect(txRows.length).toBe(1);
+
+    // 4. Rekap periode 2027-06 sudah settled, sedangkan periode 2027-07 belum teranggap lunas
+    const recapJune = await server.fetch(
+      new Request(`http://localhost:3000/api/v1/savings/payroll/recap-wajib?month=${crossPeriod}`, {
+        headers: { Authorization: `Bearer ${adminToken}` },
+      })
+    );
+    const juneBody = (await recapJune.json()) as { data: { isSettled: boolean; pendingCount: number } };
+    expect(juneBody.data.isSettled).toBe(true);
+    expect(juneBody.data.pendingCount).toBe(0);
+
+    const recapJuly = await server.fetch(
+      new Request("http://localhost:3000/api/v1/savings/payroll/recap-wajib?month=2027-07", {
+        headers: { Authorization: `Bearer ${adminToken}` },
+      })
+    );
+    const julyBody = (await recapJuly.json()) as { data: { isSettled: boolean; pendingMembers: Array<{ id: string }> } };
+    expect(julyBody.data.isSettled).toBe(false);
+    expect(julyBody.data.pendingMembers.map((m) => m.id)).toContain(memberId1);
+  });
+
+  test("POST /api/v1/savings/payroll/settle-wajib prevents double credit under concurrent requests (Issue #416)", async () => {
+    const concurrentPeriod = "2027-08";
+
+    const beforeM1 = await db.query("SELECT simpananWajib FROM members WHERE id = ?").get<{ simpananWajib: number }>(memberId1);
+    const startWajib = Number(beforeM1?.simpananWajib || 0);
+
+    const makeReq = () =>
+      server.fetch(
+        new Request("http://localhost:3000/api/v1/savings/payroll/settle-wajib", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${adminToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            periodMonth: concurrentPeriod,
+            transactionDate: `${concurrentPeriod}-31`,
+            amountPerMember: 50000,
+          }),
+        })
+      );
+
+    const [resA, resB] = await Promise.all([makeReq(), makeReq()]);
+    const statuses = [resA.status, resB.status].sort((a, b) => a - b);
+    expect(statuses).toEqual([200, 400]);
+
+    const afterM1 = await db.query("SELECT simpananWajib FROM members WHERE id = ?").get<{ simpananWajib: number }>(memberId1);
+    expect(Number(afterM1?.simpananWajib || 0)).toBe(startWajib + 50000);
+
+    const txRows = await db
+      .query("SELECT * FROM transactions WHERE memberId = ? AND type = 'setor_wajib' AND payroll_period = ?")
+      .all<{ id: string }>(memberId1, concurrentPeriod);
+    expect(txRows.length).toBe(1);
   });
 });

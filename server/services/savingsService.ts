@@ -3,6 +3,11 @@ import type { MemberSavingsCols, TransactionRow } from "../db/entities";
 import { resolveCalendarDateIso } from "../lib/dates";
 import { ServiceError } from "./errors";
 import { recordAutoJournal } from "./accountingService";
+import {
+  claimPayrollSettlement,
+  finalizePayrollSettlement,
+  getPayrollSettlementRecord,
+} from "./payrollSettlementGuard";
 
 export type SavingsType = "pokok" | "wajib" | "sukarela";
 
@@ -327,7 +332,7 @@ export async function getSavingsPayrollWajibRecap(
     .get<{ count: number }>();
   const totalActiveMembers = Number(totalActiveRes?.count || 0);
 
-  // 3. Anggota aktif yang sudah bayar simpanan wajib di bulan ini
+  // 3. Anggota aktif yang sudah bayar simpanan wajib untuk periode ini
   const monthPrefix = `${periodMonth}%`;
   const paidRes = await database
     .query(`
@@ -336,12 +341,15 @@ export async function getSavingsPayrollWajibRecap(
       JOIN members m ON m.id = t.memberId
       WHERE m.status = 'Aktif' AND m.deletedAt IS NULL
         AND t.type = 'setor_wajib'
-        AND t.createdAt LIKE ?
+        AND (
+          t.payroll_period = ?
+          OR (t.payroll_period IS NULL AND t.createdAt LIKE ?)
+        )
     `)
-    .get<{ count: number }>(monthPrefix);
+    .get<{ count: number }>(periodMonth, monthPrefix);
   const alreadyPaidCount = Number(paidRes?.count || 0);
 
-  // 4. Daftar anggota aktif yang pending belum setor wajib di bulan ini
+  // 4. Daftar anggota aktif yang pending belum setor wajib untuk periode ini
   const pendingMembers = await database
     .query(`
       SELECT m.id, m.name, m.nik
@@ -351,27 +359,36 @@ export async function getSavingsPayrollWajibRecap(
           SELECT DISTINCT t.memberId
           FROM transactions t
           WHERE t.type = 'setor_wajib'
-            AND t.createdAt LIKE ?
+            AND (
+              t.payroll_period = ?
+              OR (t.payroll_period IS NULL AND t.createdAt LIKE ?)
+            )
         )
       ORDER BY m.name ASC
     `)
-    .all<{ id: string; name: string; nik: string | null }>(monthPrefix);
+    .all<{ id: string; name: string; nik: string | null }>(periodMonth, monthPrefix);
 
-  const pendingCount = pendingMembers.length;
+  // 5. Cek apakah periode ini sudah pernah disettle di payroll_settlements atau journal_entries (legacy)
+  const settlementRes = await getPayrollSettlementRecord(database, "savings_wajib", periodMonth);
+  const journalRes = settlementRes
+    ? null
+    : await database
+        .query(`
+          SELECT transaction_date, created_at
+          FROM journal_entries
+          WHERE reference_type = 'savings_payroll_wajib' AND reference_id = ?
+          ORDER BY created_at DESC LIMIT 1
+        `)
+        .get<{ transaction_date: string; created_at: string }>(periodMonth);
+
+  const pendingCount = settlementRes ? 0 : pendingMembers.length;
   const totalPendingAmount = pendingCount * defaultAmountPerMember;
-  const isSettled = totalActiveMembers > 0 && pendingCount === 0;
-
-  // 5. Cek apakah ada journal settlement untuk periode ini
-  const journalRes = await database
-    .query(`
-      SELECT transaction_date, created_at
-      FROM journal_entries
-      WHERE reference_type = 'savings_payroll_wajib' AND reference_id = ?
-      ORDER BY created_at DESC LIMIT 1
-    `)
-    .get<{ transaction_date: string; created_at: string }>(periodMonth);
-
-  const settledAt = journalRes?.created_at ? String(journalRes.created_at) : null;
+  const isSettled = Boolean(settlementRes) || (totalActiveMembers > 0 && pendingCount === 0);
+  const settledAt = settlementRes?.created_at
+    ? String(settlementRes.created_at)
+    : journalRes?.created_at
+      ? String(journalRes.created_at)
+      : null;
 
   return {
     periodMonth,
@@ -382,7 +399,7 @@ export async function getSavingsPayrollWajibRecap(
     totalPendingAmount,
     isSettled,
     settledAt,
-    pendingMembers,
+    pendingMembers: settlementRes ? [] : pendingMembers,
   };
 }
 
@@ -409,6 +426,16 @@ export async function settleSavingsPayrollWajib(
   const effectiveDateIso = `${effectiveDate}T12:00:00.000Z`;
 
   return await database.transaction(async () => {
+    // 0. Klaim slot settlement secara atomik (UNIQUE(settlement_type, period_month))
+    // Mencegah double-credit baik karena transactionDate lintas bulan maupun race condition paralel.
+    const settlementClaim = await claimPayrollSettlement(database, {
+      settlementType: "savings_wajib",
+      periodMonth,
+      transactionDate: effectiveDate,
+      createdBy: adminId || "System",
+      duplicateErrorMessage: `Seluruh anggota aktif sudah menyetor simpanan wajib untuk periode ${periodMonth}.`,
+    });
+
     // 1. Ambil nominal per anggota
     let amount = input.amountPerMember;
     if (!amount || amount <= 0) {
@@ -418,7 +445,7 @@ export async function settleSavingsPayrollWajib(
       amount = setting?.value ? parseInt(setting.value, 10) || 50000 : 50000;
     }
 
-    // 2. Ambil daftar anggota aktif yang belum bayar simpanan wajib di bulan ini
+    // 2. Ambil daftar anggota aktif yang belum bayar simpanan wajib untuk periode ini
     const monthPrefix = `${periodMonth}%`;
     const pendingMembers = await database
       .query(`
@@ -429,12 +456,15 @@ export async function settleSavingsPayrollWajib(
             SELECT DISTINCT t.memberId
             FROM transactions t
             WHERE t.type = 'setor_wajib'
-              AND t.createdAt LIKE ?
+              AND (
+                t.payroll_period = ?
+                OR (t.payroll_period IS NULL AND t.createdAt LIKE ?)
+              )
           )
         ORDER BY m.name ASC
         FOR UPDATE
       `)
-      .all<MemberSavingsCols & { id: string; name: string }>(monthPrefix);
+      .all<MemberSavingsCols & { id: string; name: string }>(periodMonth, monthPrefix);
 
     if (pendingMembers.length === 0) {
       const totalActiveRes = await database
@@ -447,7 +477,7 @@ export async function settleSavingsPayrollWajib(
       }
     }
 
-    // 3. Update saldo dan insert record transaksi
+    // 3. Update saldo dan insert record transaksi (tandai payroll_period agar independen dari transactionDate)
     for (const member of pendingMembers) {
       const curWajib = Number(member.simpananWajib || 0);
       const curTotal = Number(member.totalSavings || 0);
@@ -461,8 +491,8 @@ export async function settleSavingsPayrollWajib(
       const transactionId = crypto.randomUUID();
       await database
         .query(`
-          INSERT INTO transactions (id, memberId, type, amount, balanceBefore, balanceAfter, createdAt, createdBy)
-          VALUES (?, ?, 'setor_wajib', ?, ?, ?, ?, ?)
+          INSERT INTO transactions (id, memberId, type, amount, balanceBefore, balanceAfter, createdAt, createdBy, payroll_period)
+          VALUES (?, ?, 'setor_wajib', ?, ?, ?, ?, ?, ?)
         `)
         .run(
           transactionId,
@@ -471,7 +501,8 @@ export async function settleSavingsPayrollWajib(
           curTotal,
           newTotal,
           effectiveDateIso,
-          adminId || 'System'
+          adminId || 'System',
+          periodMonth
         );
     }
 
@@ -507,6 +538,14 @@ export async function settleSavingsPayrollWajib(
         ],
       });
     }
+
+    // 6. Finalisasi metadata settlement di payroll_settlements
+    await finalizePayrollSettlement(database, {
+      id: settlementClaim.id,
+      totalAmount,
+      settledCount: pendingMembers.length,
+      journalEntryId,
+    });
 
     return {
       periodMonth,
