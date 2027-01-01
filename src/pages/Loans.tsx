@@ -29,6 +29,8 @@ import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
 import {IconButton} from '@astryxdesign/core/IconButton';
 import {Icon} from '@astryxdesign/core/Icon';
+import {MoreMenu} from '@astryxdesign/core/MoreMenu';
+import type {DropdownMenuOption} from '@astryxdesign/core/DropdownMenu';
 import {Avatar} from '@astryxdesign/core/Avatar';
 import {StatusBadge} from '../components/common/StatusBadge';
 import {TextInput} from '@astryxdesign/core/TextInput';
@@ -390,56 +392,93 @@ export default function LoansTemplate() {
     {
       key: 'actions',
       header: 'Aksi',
-      width: pixel(160),
+      width: pixel(180),
       renderCell: (item: LoanRow) => {
+        const canApprove = hasPermission('approve:loans');
+        const canDelete = hasPermission('delete:loans');
+        const openDetail = () => {
+          dialog.show(
+            <Suspense fallback={<Center style={{ padding: 40 }}><Spinner /></Center>}>
+              <LoanDetailDialogContent
+                loan={item}
+                onClose={() => dialog.hide()}
+                onUpdate={() => fetchLoans()}
+              />
+            </Suspense>
+          );
+        };
+
+        const moreMenuItems: DropdownMenuOption[] = [];
+
+        if (item.status === 'Menunggu') {
+          if (canApprove) {
+            moreMenuItems.push({
+              label: 'Cairkan Langsung',
+              icon: <Icon icon={CheckIcon} size="sm" />,
+              onClick: () => handleApproveLoan(item),
+            });
+            moreMenuItems.push({
+              label: 'Tolak',
+              icon: <Icon icon={XMarkIcon} size="sm" />,
+              onClick: () => handleRejectLoan(item),
+            });
+          }
+        } else if (item.status === 'Menunggu Pencairan') {
+          moreMenuItems.push({
+            label: 'Detail',
+            icon: <Icon icon={EyeIcon} size="sm" />,
+            onClick: openDetail,
+          });
+          if (canApprove) {
+            moreMenuItems.push({
+              label: 'Tolak / Batalkan',
+              icon: <Icon icon={XMarkIcon} size="sm" />,
+              onClick: () => handleRejectLoan(item),
+            });
+          }
+        }
+
+        if (canDelete) {
+          if (moreMenuItems.length > 0) {
+            moreMenuItems.push({ type: 'divider' });
+          }
+          moreMenuItems.push({
+            label: 'Hapus',
+            icon: <Icon icon={TrashIcon} size="sm" />,
+            onClick: () => handleDeleteLoan(item),
+          });
+        }
+
         return (
-          <HStack gap={2}>
-            {hasPermission('approve:loans') && item.status === 'Menunggu' && (
-              <>
-                <Button label="Setujui Awal" variant="secondary" size="sm" onClick={() => handlePreApproveLoan(item)} />
-                <IconButton icon={<Icon icon={CheckIcon} />} label="Cairkan Langsung" tooltip="Cairkan Langsung" variant="primary" size="sm" onClick={() => handleApproveLoan(item)} />
-                <IconButton icon={<Icon icon={XMarkIcon} />} label="Tolak" tooltip="Tolak" variant="secondary" size="sm" onClick={() => handleRejectLoan(item)} />
-              </>
+          <HStack gap={1} vAlign="center">
+            {canApprove && item.status === 'Menunggu' && (
+              <Button label="Setujui Awal" variant="secondary" size="sm" onClick={() => handlePreApproveLoan(item)} />
             )}
-            {hasPermission('approve:loans') && item.status === 'Menunggu Pencairan' && (
-              <>
-                <Button label="Cairkan Dana" variant="primary" size="sm" onClick={() => handleApproveLoan(item)} />
-                <IconButton icon={<Icon icon={XMarkIcon} />} label="Tolak / Batalkan" tooltip="Tolak / Batalkan" variant="secondary" size="sm" onClick={() => handleRejectLoan(item)} />
-              </>
+            {canApprove && item.status === 'Menunggu Pencairan' && (
+              <Button label="Cairkan Dana" variant="primary" size="sm" onClick={() => handleApproveLoan(item)} />
             )}
-            {(item.status === 'Menunggu Pencairan' || item.status === 'Disetujui' || item.status === 'Lunas' || item.status === 'Ditolak') && (
-              <IconButton 
-                icon={<Icon icon={EyeIcon} />} 
-                label="Detail" 
-                variant="ghost" 
-                size="sm" 
-                onClick={() => {
-                  dialog.show(
-                    <Suspense fallback={<Center style={{ padding: 40 }}><Spinner /></Center>}>
-                      <LoanDetailDialogContent 
-                        loan={item} 
-                        onClose={() => dialog.hide()} 
-                        onUpdate={() => fetchLoans()} 
-                      />
-                    </Suspense>
-                  );
-                }} 
+            {(item.status === 'Disetujui' || item.status === 'Lunas' || item.status === 'Ditolak') && (
+              <IconButton
+                icon={<Icon icon={EyeIcon} />}
+                label="Detail"
+                variant="ghost"
+                size="sm"
+                onClick={openDetail}
               />
             )}
-            {hasPermission('delete:loans') && (
-              <IconButton 
-                icon={<Icon icon={TrashIcon} />} 
-                label="Hapus" 
-                variant="destructive" 
-                size="sm" 
-                onClick={() => handleDeleteLoan(item)} 
+            {moreMenuItems.length > 0 && (
+              <MoreMenu
+                items={moreMenuItems}
+                label="Opsi pinjaman"
+                variant="ghost"
+                size="sm"
               />
             )}
           </HStack>
         );
       },
     },
-  ], [isDemoMode, hasPermission, handleApproveLoan, handleRejectLoan, dialog, fetchLoans, handleDeleteLoan]);
+  ], [isDemoMode, hasPermission, handlePreApproveLoan, handleApproveLoan, handleRejectLoan, dialog, fetchLoans, handleDeleteLoan]);
 
   return (
     <>
