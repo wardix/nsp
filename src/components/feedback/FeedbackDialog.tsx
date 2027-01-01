@@ -1,13 +1,13 @@
 import { getAdminToken, getMemberToken } from '../../lib/tokenStore';
 import React, { useState, useEffect } from 'react';
 import {
-  XMarkIcon,
-  BugAntIcon,
-  LightBulbIcon,
-  ChatBubbleBottomCenterTextIcon,
-  CameraIcon,
-  CheckCircleIcon,
-} from '@heroicons/react/24/outline';
+  X as XMarkIcon,
+  Bug as BugAntIcon,
+  Lightbulb as LightBulbIcon,
+  MessageSquareText as ChatBubbleBottomCenterTextIcon,
+  Camera as CameraIcon,
+  CheckCircle2 as CheckCircleIcon,
+} from 'lucide-react';
 import { api } from '../../services/api';
 import { Button } from '@astryxdesign/core/Button';
 import { IconButton } from '@astryxdesign/core/IconButton';

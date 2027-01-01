@@ -7,7 +7,13 @@ import { Button } from '@astryxdesign/core/Button';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { Badge } from '@astryxdesign/core/Badge';
-import { BanknotesIcon, ClipboardDocumentCheckIcon, ChartBarIcon, SparklesIcon, DocumentTextIcon } from '@heroicons/react/24/outline';
+import {
+  Banknote as BanknotesIcon,
+  ClipboardCheck as ClipboardDocumentCheckIcon,
+  BarChart3 as ChartBarIcon,
+  Sparkles as SparklesIcon,
+  FileText as DocumentTextIcon,
+} from 'lucide-react';
 import { formatRp } from '../utils/format';
 import {
   PortalLogin,

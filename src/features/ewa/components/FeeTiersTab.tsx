@@ -8,7 +8,7 @@ import type { TableColumn } from '@astryxdesign/core/Table';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { Icon } from '@astryxdesign/core/Icon';
 import { useToast } from '@astryxdesign/core/Toast';
-import { PlusIcon } from '@heroicons/react/24/outline';
+import { Plus as PlusIcon } from 'lucide-react';
 import { ConfirmDialog } from '../../../components/common';
 import { formatRp } from '../../../utils/format';
 import { apiFetch } from '../../../config';

@@ -20,12 +20,12 @@ import { StatusBadge } from '../components/common/StatusBadge';
 import { Table, proportional, pixel } from '@astryxdesign/core/Table';
 import type { TableColumn } from '@astryxdesign/core/Table';
 import {
-  UserPlusIcon,
-  TrashIcon,
-  PencilIcon,
-  ShieldCheckIcon,
-  LockClosedIcon,
-} from '@heroicons/react/24/outline';
+  UserPlus as UserPlusIcon,
+  Trash2 as TrashIcon,
+  Pencil as PencilIcon,
+  ShieldCheck as ShieldCheckIcon,
+  Lock as LockClosedIcon,
+} from 'lucide-react';
 import { useA11yDialog } from '../hooks/useA11yDialog';
 import { api } from '../services/api';
 import { useApiQuery } from '../hooks/useApiQuery';

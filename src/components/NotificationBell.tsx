@@ -7,18 +7,18 @@ import { Icon } from '@astryxdesign/core/Icon';
 import { Heading, Text } from '@astryxdesign/core/Text';
 import { HStack } from '@astryxdesign/core/Layout';
 import {
-  BellIcon,
-  BellAlertIcon,
-  ClipboardDocumentCheckIcon,
-  BanknotesIcon,
-  ArrowDownTrayIcon,
-  ArrowUpTrayIcon,
-  ChatBubbleLeftRightIcon,
-  ExclamationTriangleIcon,
-  CheckCircleIcon,
-  ArrowRightIcon,
-  ArrowPathIcon,
-} from '@heroicons/react/24/outline';
+  Bell as BellIcon,
+  BellRing as BellAlertIcon,
+  ClipboardCheck as ClipboardDocumentCheckIcon,
+  Banknote as BanknotesIcon,
+  Download as ArrowDownTrayIcon,
+  Upload as ArrowUpTrayIcon,
+  MessagesSquare as ChatBubbleLeftRightIcon,
+  AlertTriangle as ExclamationTriangleIcon,
+  CheckCircle2 as CheckCircleIcon,
+  ArrowRight as ArrowRightIcon,
+  RefreshCw as ArrowPathIcon,
+} from 'lucide-react';
 import type { PendingActionsData, PendingActionDetailItem } from '@shared/types';
 import { formatDate } from '../utils/format';
 import { semanticColors, shadows } from '../design/tokens';

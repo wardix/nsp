@@ -13,7 +13,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { Text, Heading } from '@astryxdesign/core/Text';
 import { apiFetch } from '../config';
 import { formatRp } from '../utils/format';
-import { ArrowDownTrayIcon } from '@heroicons/react/24/outline';
+import { Download as ArrowDownTrayIcon } from 'lucide-react';
 import { Icon } from '@astryxdesign/core/Icon';
 
 // CSV columns: nik, loan_id, jumlah, metode, tanggal

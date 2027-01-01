@@ -35,19 +35,19 @@ import {Icon} from '@astryxdesign/core/Icon';
 // ============= ICONS =============
 
 import {
-  ArrowPathIcon,
-  ArrowUpIcon,
-  ArrowDownIcon,
-  CheckCircleIcon,
-  ExclamationTriangleIcon,
-  ClipboardDocumentCheckIcon,
-  BanknotesIcon,
-  ArrowDownTrayIcon,
-  ArrowUpTrayIcon,
-  ChatBubbleLeftRightIcon,
-  ArrowRightIcon,
-} from '@heroicons/react/24/outline';
-import {StopIcon} from '@heroicons/react/24/solid';
+  RefreshCw as ArrowPathIcon,
+  ArrowUp as ArrowUpIcon,
+  ArrowDown as ArrowDownIcon,
+  CheckCircle2 as CheckCircleIcon,
+  AlertTriangle as ExclamationTriangleIcon,
+  ClipboardCheck as ClipboardDocumentCheckIcon,
+  Banknote as BanknotesIcon,
+  Download as ArrowDownTrayIcon,
+  Upload as ArrowUpTrayIcon,
+  MessagesSquare as ChatBubbleLeftRightIcon,
+  ArrowRight as ArrowRightIcon,
+} from 'lucide-react';
+import { Square as StopIcon } from 'lucide-react';
 
 // ============= DATA & INTERFACES =============
 

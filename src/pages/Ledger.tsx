@@ -19,7 +19,7 @@ import { Card } from '@astryxdesign/core/Card';
 import { DateInput } from '@astryxdesign/core/DateInput';
 import type { ISODateString } from '@astryxdesign/core/Calendar';
 import { Icon } from '@astryxdesign/core/Icon';
-import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/outline';
+import { ChevronDown as ChevronDownIcon, ChevronUp as ChevronUpIcon } from 'lucide-react';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { useDemoMode } from '../contexts/DemoModeContextDef';
 import { maskJournalDescription } from '../utils/privacyMask';

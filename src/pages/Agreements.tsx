@@ -21,12 +21,12 @@ import { Table, proportional, pixel } from '@astryxdesign/core/Table';
 import type { TableColumn } from '@astryxdesign/core/Table';
 import { useToast } from '@astryxdesign/core/Toast';
 import {
-  PlusIcon,
-  PencilIcon,
-  TrashIcon,
-  DocumentDuplicateIcon,
-  ClipboardDocumentCheckIcon,
-} from '@heroicons/react/24/outline';
+  Plus as PlusIcon,
+  Pencil as PencilIcon,
+  Trash2 as TrashIcon,
+  Copy as DocumentDuplicateIcon,
+  ClipboardCheck as ClipboardDocumentCheckIcon,
+} from 'lucide-react';
 import { useApiQuery } from '../hooks/useApiQuery';
 import { useA11yDialog } from '../hooks/useA11yDialog';
 import { useAuth } from '../hooks/useAuth';

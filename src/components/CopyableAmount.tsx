@@ -5,7 +5,7 @@ import type { TextWeight, TextColor } from '@astryxdesign/core/Text';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { Icon } from '@astryxdesign/core/Icon';
 import { useToast } from '@astryxdesign/core/Toast';
-import { DocumentDuplicateIcon, CheckIcon } from '@heroicons/react/24/outline';
+import { Copy as DocumentDuplicateIcon, Check as CheckIcon } from 'lucide-react';
 import { formatRp } from '../utils/format';
 
 export interface CopyableAmountProps {

@@ -26,7 +26,7 @@ import {Divider} from '@astryxdesign/core/Divider';
 import {CheckboxInput} from '@astryxdesign/core/CheckboxInput';
 import {Typeahead} from '@astryxdesign/core/Typeahead';
 import {useToast} from '@astryxdesign/core/Toast';
-import {MagnifyingGlassIcon} from '@heroicons/react/24/outline';
+import { Search as MagnifyingGlassIcon } from 'lucide-react';
 import type {SearchableItem, SearchSource} from '@astryxdesign/core/Typeahead';
 import {ConfirmDialog, PromptDialog} from '../components/common';
 import {ProfileSettings} from '../components/settings/ProfileSettings';

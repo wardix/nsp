@@ -13,7 +13,7 @@ import {Text, Heading} from '@astryxdesign/core/Text';
 import {StatusBadge} from '../components/common/StatusBadge';
 import {Button} from '@astryxdesign/core/Button';
 import {Icon} from '@astryxdesign/core/Icon';
-import {ArrowDownTrayIcon, DocumentArrowDownIcon} from '@heroicons/react/24/outline';
+import { Download as ArrowDownTrayIcon, FileDown as DocumentArrowDownIcon } from 'lucide-react';
 import {Spinner} from '@astryxdesign/core/Spinner';
 import {Center} from '@astryxdesign/core/Center';
 import {PowerSearch, usePowerSearchConfig} from '@astryxdesign/core/PowerSearch';

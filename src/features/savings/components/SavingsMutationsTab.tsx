@@ -11,7 +11,7 @@ import type { TableColumn } from '@astryxdesign/core/Table';
 import { Button } from '@astryxdesign/core/Button';
 import { Icon } from '@astryxdesign/core/Icon';
 import { useToast } from '@astryxdesign/core/Toast';
-import { ArrowDownTrayIcon } from '@heroicons/react/24/outline';
+import { Download as ArrowDownTrayIcon } from 'lucide-react';
 import { useApiQuery } from '../../../hooks/useApiQuery';
 import { apiFetch } from '../../../config';
 import { formatRp } from '../../../utils/format';

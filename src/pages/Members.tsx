@@ -17,7 +17,7 @@ import {Button} from '@astryxdesign/core/Button';
 import {Icon} from '@astryxdesign/core/Icon';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {Selector} from '@astryxdesign/core/Selector';
-import {ArrowDownTrayIcon, ArrowUpTrayIcon, PlusIcon} from '@heroicons/react/24/outline';
+import { Download as ArrowDownTrayIcon, Upload as ArrowUpTrayIcon, Plus as PlusIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import {useA11yDialog} from '../hooks/useA11yDialog';
 import {AddMemberDialogContent} from '../components/AddMemberDialog';
