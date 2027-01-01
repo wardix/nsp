@@ -38,13 +38,13 @@ import { maskName } from '../utils/privacyMask';
 import {Table, proportional, pixel} from '@astryxdesign/core/Table';
 import type {TableColumn} from '@astryxdesign/core/Table';
 import {
-  CheckIcon,
-  XMarkIcon,
-  PlusIcon,
-  EyeIcon,
-  TrashIcon,
-  ArrowDownTrayIcon,
-} from '@heroicons/react/24/outline';
+  Check as CheckIcon,
+  X as XMarkIcon,
+  Plus as PlusIcon,
+  Eye as EyeIcon,
+  Trash2 as TrashIcon,
+  Download as ArrowDownTrayIcon,
+} from 'lucide-react';
 import {useA11yDialog} from '../hooks/useA11yDialog';
 import { lazy, Suspense } from 'react';
 

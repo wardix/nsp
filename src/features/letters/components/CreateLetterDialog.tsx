@@ -8,7 +8,7 @@ import { DateInput } from '@astryxdesign/core/DateInput';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { Icon } from '@astryxdesign/core/Icon';
 import { Grid } from '@astryxdesign/core/Grid';
-import { XMarkIcon } from '@heroicons/react/24/outline';
+import { X as XMarkIcon } from 'lucide-react';
 import { useApiQuery } from '../../../hooks/useApiQuery';
 import { apiFetch } from '../../../config';
 import type { LetterCategory } from '../types';

@@ -9,14 +9,14 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { useAuth } from '../hooks/useAuth';
 import { apiFetch } from '../config';
 import {
-  BanknotesIcon,
-  UserGroupIcon,
-  DocumentArrowDownIcon,
-  ArrowPathIcon,
-  ArrowUpTrayIcon,
-  TagIcon,
-  PlusIcon,
-} from '@heroicons/react/24/outline';
+  Banknote as BanknotesIcon,
+  UsersRound as UserGroupIcon,
+  FileDown as DocumentArrowDownIcon,
+  RefreshCw as ArrowPathIcon,
+  Upload as ArrowUpTrayIcon,
+  Tag as TagIcon,
+  Plus as PlusIcon,
+} from 'lucide-react';
 import { Icon } from '@astryxdesign/core/Icon';
 import type { CompanyEmployee, EWARequest, EwaFeeTier } from '@shared/types';
 import { useDemoMode } from '../contexts/DemoModeContextDef';

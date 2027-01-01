@@ -14,7 +14,7 @@ import { Text, Heading } from '@astryxdesign/core/Text';
 import { Card } from '@astryxdesign/core/Card';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { Icon } from '@astryxdesign/core/Icon';
-import { DocumentArrowDownIcon } from '@heroicons/react/24/outline';
+import { FileDown as DocumentArrowDownIcon } from 'lucide-react';
 import { api } from '../services/api';
 import { formatRp } from '../utils/format';
 import {

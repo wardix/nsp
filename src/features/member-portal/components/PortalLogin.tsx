@@ -5,7 +5,7 @@ import { Card } from '@astryxdesign/core/Card';
 import { Button } from '@astryxdesign/core/Button';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { Icon } from '@astryxdesign/core/Icon';
-import { SunIcon, MoonIcon } from '@heroicons/react/24/outline';
+import { Sun as SunIcon, Moon as MoonIcon } from 'lucide-react';
 import { useThemeMode } from '../../../hooks/useThemeMode';
 
 interface PortalLoginProps {

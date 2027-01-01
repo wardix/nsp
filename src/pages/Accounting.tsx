@@ -25,7 +25,7 @@ import { api } from '../services/api';
 import { formatRp } from '../utils/format';
 import { DataStateView } from '../components/DataStateView';
 import { ConfirmDialog } from '../components/common';
-import { TrashIcon, PlusIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
+import { Trash2 as TrashIcon, Plus as PlusIcon, RefreshCw as ArrowPathIcon } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useDemoMode } from '../contexts/DemoModeContextDef';
 import { maskJournalDescription, maskName } from '../utils/privacyMask';

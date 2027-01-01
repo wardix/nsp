@@ -13,7 +13,7 @@ import type { TableColumn } from '@astryxdesign/core/Table';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { Center } from '@astryxdesign/core/Center';
 import { Dialog } from '@astryxdesign/core/Dialog';
-import { PencilSquareIcon, TrashIcon } from '@heroicons/react/24/outline';
+import { SquarePen as PencilSquareIcon, Trash2 as TrashIcon } from 'lucide-react';
 import { useToast } from '@astryxdesign/core/Toast';
 import { api, ApiError } from '../../services/api';
 import { formatAmountInput, formatRp, parseAmountInput } from '../../utils/format';

@@ -2,7 +2,7 @@ import { ReactNode } from 'react';
 import { Center } from '@astryxdesign/core/Center';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
-import { ExclamationCircleIcon } from '@heroicons/react/24/outline';
+import { AlertCircle as ExclamationCircleIcon } from 'lucide-react';
 import { Button } from '@astryxdesign/core/Button';
 
 interface DataStateViewProps {

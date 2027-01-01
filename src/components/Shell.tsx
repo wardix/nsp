@@ -8,23 +8,23 @@ import {TopNav, TopNavHeading} from '@astryxdesign/core/TopNav';
 import {SideNav, SideNavItem, SideNavSection} from '@astryxdesign/core/SideNav';
 import { NotificationBell } from './NotificationBell';
 import {
-  ChartBarIcon,
-  FolderIcon,
-  UsersIcon,
-  Cog6ToothIcon,
-  BanknotesIcon,
-  ClipboardDocumentCheckIcon,
-  DocumentTextIcon,
-  ShieldCheckIcon,
-  ExclamationTriangleIcon,
-  ArrowRightOnRectangleIcon,
-  SunIcon,
-  MoonIcon,
-  ChatBubbleLeftRightIcon,
-  EyeIcon,
-  EyeSlashIcon,
-} from '@heroicons/react/24/outline';
-import {HomeIcon} from '@heroicons/react/24/solid';
+  BarChart3 as ChartBarIcon,
+  Folder as FolderIcon,
+  Users as UsersIcon,
+  Settings as Cog6ToothIcon,
+  Banknote as BanknotesIcon,
+  ClipboardCheck as ClipboardDocumentCheckIcon,
+  FileText as DocumentTextIcon,
+  ShieldCheck as ShieldCheckIcon,
+  AlertTriangle as ExclamationTriangleIcon,
+  LogOut as ArrowRightOnRectangleIcon,
+  Sun as SunIcon,
+  Moon as MoonIcon,
+  MessagesSquare as ChatBubbleLeftRightIcon,
+  Eye as EyeIcon,
+  EyeOff as EyeSlashIcon,
+} from 'lucide-react';
+import { Home as HomeIcon } from 'lucide-react';
 import { Routes, Route, useLocation, useNavigate, Navigate } from 'react-router-dom';
 import React, { Suspense, type ReactNode } from 'react';
 import { Spinner } from '@astryxdesign/core/Spinner';

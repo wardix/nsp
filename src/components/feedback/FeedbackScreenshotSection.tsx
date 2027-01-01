@@ -1,12 +1,12 @@
 import React, { useRef } from 'react';
 import {
-  CameraIcon,
-  ArrowsPointingOutIcon,
-  TrashIcon,
-  ArrowPathIcon,
-  ArrowUpTrayIcon,
-  XMarkIcon,
-} from '@heroicons/react/24/outline';
+  Camera as CameraIcon,
+  Maximize2 as ArrowsPointingOutIcon,
+  Trash2 as TrashIcon,
+  RefreshCw as ArrowPathIcon,
+  Upload as ArrowUpTrayIcon,
+  X as XMarkIcon,
+} from 'lucide-react';
 import { Button } from '@astryxdesign/core/Button';
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import { IconButton } from '@astryxdesign/core/IconButton';

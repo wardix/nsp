@@ -16,7 +16,7 @@ import {useApiQuery} from '../hooks/useApiQuery';
 import {Spinner} from '@astryxdesign/core/Spinner';
 import {Center} from '@astryxdesign/core/Center';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
-import {ExclamationCircleIcon, ClockIcon} from '@heroicons/react/24/outline';
+import { AlertCircle as ExclamationCircleIcon, Clock as ClockIcon } from 'lucide-react';
 import type {MemberRow} from '@shared/types';
 import {useDemoMode} from '../contexts/DemoModeContextDef';
 import {maskName} from '../utils/privacyMask';

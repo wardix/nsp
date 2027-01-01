@@ -11,7 +11,12 @@ import { useToast } from '@astryxdesign/core/Toast';
 import { Table, pixel, proportional } from '@astryxdesign/core/Table';
 import type { TableColumn } from '@astryxdesign/core/Table';
 import { ConfirmDialog, StatusBadge } from '../components/common';
-import { PaperClipIcon, PencilIcon, TrashIcon, PlusIcon } from '@heroicons/react/24/outline';
+import {
+  Paperclip as PaperClipIcon,
+  Pencil as PencilIcon,
+  Trash2 as TrashIcon,
+  Plus as PlusIcon,
+} from 'lucide-react';
 import { useApiQuery } from '../hooks/useApiQuery';
 import { apiFetch } from '../config';
 import { formatRp, formatDate } from '../utils/format';

@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
-  ArrowPathIcon,
-  ArrowsPointingOutIcon,
-  TrashIcon,
-  XMarkIcon,
-  EyeIcon,
-} from '@heroicons/react/24/outline';
+  RefreshCw as ArrowPathIcon,
+  Maximize2 as ArrowsPointingOutIcon,
+  Trash2 as TrashIcon,
+  X as XMarkIcon,
+  Eye as EyeIcon,
+} from 'lucide-react';
 import { api } from '../../services/api';
 import { getAuthenticatedFileUrl } from '../../utils/fileUrl';
 import { useToast } from '@astryxdesign/core/Toast';

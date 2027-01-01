@@ -11,7 +11,7 @@ import {
 } from '@astryxdesign/core/Layout';
 import { Heading, Text } from '@astryxdesign/core/Text';
 import { Icon } from '@astryxdesign/core/Icon';
-import { ChatBubbleLeftRightIcon } from '@heroicons/react/24/outline';
+import { MessagesSquare as ChatBubbleLeftRightIcon } from 'lucide-react';
 import { FeedbackSettings } from '../components/settings/FeedbackSettings';
 
 export default function Feedbacks() {

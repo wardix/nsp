@@ -17,7 +17,7 @@ import type { ISODateString } from '@astryxdesign/core/Calendar';
 import { Table, proportional, pixel } from '@astryxdesign/core/Table';
 import type { TableColumn } from '@astryxdesign/core/Table';
 import { Icon } from '@astryxdesign/core/Icon';
-import { ClipboardDocumentCheckIcon } from '@heroicons/react/24/solid';
+import { ClipboardCheck as ClipboardDocumentCheckIcon } from 'lucide-react';
 import { useApiQuery } from '../hooks/useApiQuery';
 import { DataStateView } from '../components/DataStateView';
 

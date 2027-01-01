@@ -7,7 +7,7 @@ import { StatusBadge } from '../../../components/common/StatusBadge';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { Table, proportional, pixel } from '@astryxdesign/core/Table';
 import type { TableColumn } from '@astryxdesign/core/Table';
-import { SparklesIcon } from '@heroicons/react/24/outline';
+import { Sparkles as SparklesIcon } from 'lucide-react';
 import { formatRp } from '../../../utils/format';
 import { Grid } from '@astryxdesign/core/Grid';
 import type { ShuData, MemberProfile } from '../types';

@@ -7,13 +7,13 @@ import { Icon } from '@astryxdesign/core/Icon';
 import { MoreMenu } from '@astryxdesign/core/MoreMenu';
 import type { DropdownMenuOption } from '@astryxdesign/core/DropdownMenu';
 import {
-  PencilIcon,
-  TrashIcon,
-  BanknotesIcon,
-  ClockIcon,
-  KeyIcon,
-  EyeIcon,
-} from '@heroicons/react/24/outline';
+  Pencil as PencilIcon,
+  Trash2 as TrashIcon,
+  Banknote as BanknotesIcon,
+  Clock as ClockIcon,
+  Key as KeyIcon,
+  Eye as EyeIcon,
+} from 'lucide-react';
 import type { MemberRow } from '@shared/types';
 
 interface MemberActionsProps {

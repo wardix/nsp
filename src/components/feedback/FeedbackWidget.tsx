@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChatBubbleLeftRightIcon } from '@heroicons/react/24/outline';
+import { MessagesSquare as ChatBubbleLeftRightIcon } from 'lucide-react';
 import { FeedbackDialog } from './FeedbackDialog';
 
 export const FeedbackWidget: React.FC = () => {
